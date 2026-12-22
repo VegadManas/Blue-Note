@@ -1,0 +1,24 @@
+import 'package:bluenote/screens/auth/forgot_password.dart';
+import 'package:bluenote/screens/auth/login_screen.dart';
+import 'package:bluenote/screens/auth/new_passward.dart';
+import 'package:bluenote/screens/auth/otp_screen.dart';
+import 'package:bluenote/screens/auth/register_screen.dart';
+import 'package:get/get.dart';
+
+import '../screens/auth/splash_screen.dart';
+
+import 'app_routes.dart';
+
+class AppPages {
+  static final pages = [
+    GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
+    GetPage(name: AppRoutes.login, page: () => const LoginScreen()),
+    GetPage(name: AppRoutes.register, page: () => const RegisterScreen()),
+    GetPage(
+      name: AppRoutes.forgotPassword,
+      page: () => const ForgotPasswordScreen(),
+    ),
+    GetPage(name: AppRoutes.otpscreen, page: () => const OtpScreen()),
+    GetPage(name: AppRoutes.newpassword, page: () => const NewPasswordScreen()),
+  ];
+}

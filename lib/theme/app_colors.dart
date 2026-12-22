@@ -1,0 +1,23 @@
+import 'package:material_ui/material_ui.dart';
+
+class AppColors {
+  AppColors._();
+
+  static const Color primary = Color(0xFF922FD9);
+  static const Color primary2 = Color(0xFF3B80F6);
+  static const Color gmerger = Color(0XFF9561C4);
+  static const Color white = Colors.white;
+  static const Color black = Colors.black;
+
+  static const Color offWhite = Color(0xFFFDF7FF);
+  static const Color lilac = Color(0xFFFFF7FE);
+  static const Color border = Color(0xFFD9CDE0);
+  static const Color text = Color(0xFF1D1A22);
+  static const Color muted = Color(0xFF5F5866);
+  static const Color hint = Color(0xFF8A8391);
+  static const Color link = Color(0xFF00639B);
+  static const Color button = Color(0xFF7800CF);
+  static const Color logoStart = Color(0xFF8B35DD);
+  static const Color logoEnd = Color(0xFF3FA0F5);
+  static const Color shadow = Color(0x0F000000);
+}
