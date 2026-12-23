@@ -1,0 +1,172 @@
+/*
+ Horizontal stories row. Change visibleCount to decide how many bubbles fit
+ on screen at once (default 4). Bubble size is worked out from the screen
+ width, so it fits every device. Extra stories scroll sideways.
+ Ring and badge come from StoryItem.status.
+*/
+import 'package:bluenote/models/story_item.dart';
+import 'package:bluenote/theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
+
+class StoriesSection extends StatelessWidget {
+  const StoriesSection({
+    super.key,
+    required this.stories,
+    this.visibleCount = 4,
+    this.onStoryTap,
+  });
+
+  final List<StoryItem> stories;
+  final int visibleCount;
+  final ValueChanged<StoryItem>? onStoryTap;
+
+  static const double _horizontalPadding = 20;
+  static const double _verticalPadding = 12;
+  static const double _spacing = 12;
+  static const double _labelHeight = 18;
+  static const double _labelGap = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bubbleSize =
+            (constraints.maxWidth -
+                _horizontalPadding * 2 -
+                _spacing * (visibleCount - 1)) /
+            visibleCount;
+        final sectionHeight =
+            bubbleSize + _labelGap + _labelHeight + _verticalPadding * 2;
+
+        return Container(
+          color: AppColors.offWhite,
+          height: sectionHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: _horizontalPadding,
+              vertical: _verticalPadding,
+            ),
+            itemCount: stories.length,
+            separatorBuilder: (_, _) => const SizedBox(width: _spacing),
+            itemBuilder: (context, index) => _StoryBubble(
+              story: stories[index],
+              size: bubbleSize,
+              onTap: () => onStoryTap?.call(stories[index]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StoryBubble extends StatelessWidget {
+  const _StoryBubble({
+    required this.story,
+    required this.size,
+    required this.onTap,
+  });
+
+  final StoryItem story;
+  final double size;
+  final VoidCallback onTap;
+
+  Color get _ringColor =>
+      story.status == StoryStatus.live ? AppColors.storyLive : AppColors.button;
+
+  IconData? get _badgeIcon {
+    switch (story.status) {
+      case StoryStatus.add:
+        return Icons.add;
+      case StoryStatus.live:
+        return Icons.podcasts;
+      case StoryStatus.follow:
+        return Icons.person_add_alt_1;
+      case StoryStatus.normal:
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: size,
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: size,
+                  height: size,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.white,
+                    border: Border.all(color: _ringColor, width: 2.5),
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      story.imagePath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: AppColors.chipBackground,
+                        child: const Icon(Icons.person, color: AppColors.hint),
+                      ),
+                    ),
+                  ),
+                ),
+                if (_badgeIcon != null)
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: _Badge(
+                      icon: _badgeIcon!,
+                      color: _ringColor,
+                      size: size * 0.32,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: StoriesSection._labelGap),
+            Text(
+              story.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.text,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.color, required this.size});
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.white, width: 1.5),
+      ),
+      child: Icon(icon, color: AppColors.white, size: size * 0.6),
+    );
+  }
+}

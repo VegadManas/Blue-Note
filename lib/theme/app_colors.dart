@@ -25,4 +25,5 @@ class AppColors {
   static const Color chipBackground = Color(0xFFFBF0FF);
   static const Color chipBorder = Color(0xFFDCC8EA);
   static const Color chipText = Color(0xFF3D2A4F);
+  static const Color storyLive = Color(0xFFE5173F);
 }

@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/app_header.dart';
 
+import 'package:bluenote/models/story_item.dart';
+import 'package:bluenote/screens/home_screen/widgets/stories_section.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -22,6 +25,36 @@ class _HomeScreenState extends State<HomeScreen> {
     'Tech',
     'Beauty',
     'Music',
+  ];
+  static const _stories = [
+    StoryItem(
+      label: 'Your Story',
+      imagePath: 'assets/images/stories/story_1.png',
+      status: StoryStatus.add,
+    ),
+    StoryItem(
+      label: 'Your Story',
+      imagePath: 'assets/images/stories/story_2.png',
+    ),
+    StoryItem(
+      label: 'Your Story',
+      imagePath: 'assets/images/stories/story_3.png',
+    ),
+    StoryItem(
+      label: 'Your Story',
+      imagePath: 'assets/images/stories/story_4.png',
+      status: StoryStatus.live,
+    ),
+    StoryItem(
+      label: 'Your Story',
+      imagePath: 'assets/images/stories/story_5.png',
+      status: StoryStatus.follow,
+    ),
+    StoryItem(
+      label: 'Your Story',
+      imagePath: 'assets/images/stories/story_6.png',
+      status: StoryStatus.follow,
+    ),
   ];
 
   int _selectedCategory = 0;
@@ -43,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const Divider(height: 1, color: AppColors.border),
             // ? Sotry feeds
+            const StoriesSection(stories: _stories, visibleCount: 4),
             const Expanded(child: SizedBox.shrink()),
           ],
         ),
