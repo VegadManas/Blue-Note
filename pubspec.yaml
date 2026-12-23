@@ -66,6 +66,9 @@ flutter:
    - assets/icons/bottom_nav/
    - assets/icons/header_icon/
    - assets/images/stories/
+   - assets/icons/
+   - assets/images/posts/
+   - assets/images/popular/
 
 
   # An image asset can refer to one or more resolution-specific "variants", see
