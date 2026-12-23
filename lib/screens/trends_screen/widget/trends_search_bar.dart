@@ -4,6 +4,7 @@
  can pass a hint and a camera tap callback.
 */
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrendsSearchBar extends StatelessWidget {
@@ -34,8 +35,15 @@ class TrendsSearchBar extends StatelessWidget {
           prefixIcon: const Icon(Icons.search, color: AppColors.text, size: 26),
           suffixIcon: IconButton(
             onPressed: onCameraTap,
-            color: AppColors.text,
-            icon: const Icon(Icons.photo_camera_outlined),
+            icon: SvgPicture.asset(
+              'assets/icons/camera-01.svg',
+              width: 22,
+              height: 22,
+              colorFilter: const ColorFilter.mode(
+                AppColors.text,
+                BlendMode.srcIn,
+              ),
+            ),
           ),
           filled: true,
           fillColor: AppColors.chipBackground,

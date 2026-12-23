@@ -5,6 +5,7 @@ import 'package:bluenote/screens/auth/otp_screen.dart';
 import 'package:bluenote/screens/auth/register_screen.dart';
 import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:bluenote/screens/main_screen/main_screen.dart';
+import 'package:bluenote/screens/notification_screen/notification_screen.dart';
 import 'package:get/get.dart';
 
 import '../screens/auth/splash_screen.dart';
@@ -24,5 +25,9 @@ class AppPages {
     GetPage(name: AppRoutes.newpassword, page: () => const NewPasswordScreen()),
     GetPage(name: AppRoutes.homeScreen, page: () => const HomeScreen()),
     GetPage(name: AppRoutes.main, page: () => const MainScreen()),
+    GetPage(
+      name: AppRoutes.notification,
+      page: () => const NotificationScreen(),
+    ),
   ];
 }

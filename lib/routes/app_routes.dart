@@ -9,5 +9,9 @@ abstract class AppRoutes {
   // ! home screen
   static const homeScreen = '/homeScreen';
 
+  // ? after login this opne its not screen just bottom navigation bar so can go throw any screen fomr there
   static const main = '/main';
+
+  // ? notification screen
+  static const notification = "/notification";
 }

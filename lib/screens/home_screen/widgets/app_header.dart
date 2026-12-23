@@ -1,6 +1,9 @@
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:get/get.dart';
 
 class AppHeader extends StatelessWidget {
   const AppHeader({
@@ -23,7 +26,11 @@ class AppHeader extends StatelessWidget {
           IconButton(
             onPressed: onMenuTap,
             color: AppColors.text,
-            icon: const Icon(Icons.menu),
+            icon: SvgPicture.asset(
+              "assets/icons/header_icon/menu.svg",
+              width: 14,
+              height: 14,
+            ),
           ),
           Expanded(
             child: Center(
@@ -40,7 +47,9 @@ class AppHeader extends StatelessWidget {
             ),
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Get.toNamed(AppRoutes.notification);
+            },
             color: AppColors.text,
             icon: SvgPicture.asset(
               "assets/icons/header_icon/notification.svg",

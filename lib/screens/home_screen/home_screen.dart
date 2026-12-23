@@ -14,7 +14,7 @@ import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_card.dart';
 import 'package:bluenote/screens/home_screen/widgets/stories_section.dart';
 import 'package:bluenote/theme/app_colors.dart';
-import 'package:bluenote/widgets/app_header.dart';
+import 'package:bluenote/screens/home_screen/widgets/app_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const _posts = [
     PostItem(
       id: '1',
-      profileImage: 'assets/images/posts/profile_1.jpg',
+      profileImage: 'assets/images/profiles/profile_1.jpg',
       userName: 'Linnea',
       location: 'Kyoto',
       timeAgo: '2h ago',
@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     PostItem(
       id: '2',
-      profileImage: 'assets/images/posts/profile_2.jpg',
+      profileImage: 'assets/images/profiles/profile_2.jpg',
       userName: 'Kenji',
       location: 'Shibuya',
       timeAgo: '4h ago',
@@ -95,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     PostItem(
       id: '3',
-      profileImage: 'assets/images/posts/profile_3.jpg',
+      profileImage: 'assets/images/profiles/profile_3.jpg',
       userName: 'Sara',
       location: 'Seoul',
       timeAgo: '6h ago',
