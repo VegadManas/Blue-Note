@@ -78,6 +78,7 @@ class AuthLayout extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              SizedBox(height: 60),
               const BlueNoteLogo(),
               const Spacer(),
               const SizedBox(height: 24),

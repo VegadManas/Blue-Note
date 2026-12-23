@@ -5,4 +5,7 @@ abstract class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const otpscreen = '/otp';
   static const newpassword = '/new-password';
+
+  // ! home screen
+  static const homeScreen = '/homeScreen';
 }

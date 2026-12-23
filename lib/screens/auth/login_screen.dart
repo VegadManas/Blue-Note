@@ -123,7 +123,12 @@ class LoginScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Button1(text: 'Log in', onPressed: () {}),
+          Button1(
+            text: 'Log in',
+            onPressed: () {
+              Get.offAllNamed(AppRoutes.homeScreen);
+            },
+          ),
         ],
       ),
     );

@@ -3,6 +3,7 @@ import 'package:bluenote/screens/auth/login_screen.dart';
 import 'package:bluenote/screens/auth/new_passward.dart';
 import 'package:bluenote/screens/auth/otp_screen.dart';
 import 'package:bluenote/screens/auth/register_screen.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:get/get.dart';
 
 import '../screens/auth/splash_screen.dart';
@@ -20,5 +21,6 @@ class AppPages {
     ),
     GetPage(name: AppRoutes.otpscreen, page: () => const OtpScreen()),
     GetPage(name: AppRoutes.newpassword, page: () => const NewPasswordScreen()),
+    GetPage(name: AppRoutes.homeScreen, page: () => const HomeScreen()),
   ];
 }

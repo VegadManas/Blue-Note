@@ -20,4 +20,9 @@ class AppColors {
   static const Color logoStart = Color(0xFF8B35DD);
   static const Color logoEnd = Color(0xFF3FA0F5);
   static const Color shadow = Color(0x0F000000);
+
+  static const Color accentBlue = Color(0xFF2B5CB0);
+  static const Color chipBackground = Color(0xFFFBF0FF);
+  static const Color chipBorder = Color(0xFFDCC8EA);
+  static const Color chipText = Color(0xFF3D2A4F);
 }
