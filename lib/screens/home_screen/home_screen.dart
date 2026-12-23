@@ -9,12 +9,11 @@
 import 'package:bluenote/models/post_items.dart';
 import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/models/suggested_creator.dart';
-import 'package:bluenote/screens/home_screen/widgets/category_chips.dart';
+import 'package:bluenote/widgets/category_chips.dart';
 import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_card.dart';
 import 'package:bluenote/screens/home_screen/widgets/stories_section.dart';
 import 'package:bluenote/theme/app_colors.dart';
-import 'package:bluenote/widgets/app_bottom_navigation.dart';
 import 'package:bluenote/widgets/app_header.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _creators = [
     SuggestedCreator(
-      id: '1',
+      id: ' 1',
       profileImage: 'assets/images/popular/creator_1.jpg',
       name: 'Kenji T.',
       subtitle: 'Film & Matcha',
@@ -134,7 +133,6 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   int _selectedCategory = 0;
-  int _selectedTab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -175,10 +173,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: AppBottomNavigation(
-        currentIndex: _selectedTab,
-        onTap: (index) => setState(() => _selectedTab = index),
       ),
     );
   }

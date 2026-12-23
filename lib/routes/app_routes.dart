@@ -8,4 +8,6 @@ abstract class AppRoutes {
 
   // ! home screen
   static const homeScreen = '/homeScreen';
+
+  static const main = '/main';
 }

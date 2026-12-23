@@ -126,7 +126,7 @@ class LoginScreen extends StatelessWidget {
           Button1(
             text: 'Log in',
             onPressed: () {
-              Get.offAllNamed(AppRoutes.homeScreen);
+              Get.offAllNamed(AppRoutes.main);
             },
           ),
         ],
