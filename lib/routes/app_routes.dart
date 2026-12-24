@@ -14,4 +14,6 @@ abstract class AppRoutes {
 
   // ? notification screen
   static const notification = "/notification";
+
+  static const creategrp = '/creategrp';
 }

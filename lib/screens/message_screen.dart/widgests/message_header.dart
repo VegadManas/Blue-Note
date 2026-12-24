@@ -48,7 +48,7 @@ class MessageHeader extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              Get.toNamed(AppRoutes.notification);
+              Get.toNamed(AppRoutes.creategrp);
             },
             color: AppColors.text,
             icon: SvgPicture.asset(

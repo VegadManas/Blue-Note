@@ -1,10 +1,3 @@
-/*
- Message screen: header and search bar (already built), the four category
- tiles, and the list of conversations for the selected category. It is ONE
- screen, tapping a tile only changes which items are shown, using the tags on
- MessageItem (see message_item.dart). All data is static mock data. Later the
- list can come from a controller, the tiles and rows stay the same.
-*/
 import 'package:bluenote/screens/message_screen.dart/widgests/instance_stack.dart';
 import 'package:bluenote/screens/message_screen.dart/widgests/message_category_tabs.dart';
 import 'package:bluenote/screens/message_screen.dart/widgests/message_header.dart';
@@ -18,18 +11,14 @@ import 'package:material_ui/material_ui.dart';
 class MessageScreen extends StatefulWidget {
   const MessageScreen({super.key});
 
-  @override
-  State<MessageScreen> createState() => _MessageScreenState();
-}
-
-class _MessageScreenState extends State<MessageScreen> {
-  static const _messages = [
+  // Public so the New Group Chat screen can show the same chats.
+  static const messages = [
     MessageItem(
       id: '1',
       name: 'Liam',
       lastMessage: 'Sent you the video of an animal',
       time: '12m',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/defult_profile_1.png',
       unreadCount: 4,
     ),
     MessageItem(
@@ -37,15 +26,15 @@ class _MessageScreenState extends State<MessageScreen> {
       name: 'Linnea',
       lastMessage: 'Sent you the gallery spot in Daikanyama!',
       time: '24m',
-      unreadCount: 2,
       avatarImage: 'assets/images/profiles/profile_1.jpg',
+      unreadCount: 2,
     ),
     MessageItem(
       id: '3',
       name: 'School Friends',
       lastMessage: 'Sent you the video of an animal',
       time: '12m',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/profile_2.jpg',
       kind: MessageKind.group,
       unreadCount: 4,
     ),
@@ -54,16 +43,16 @@ class _MessageScreenState extends State<MessageScreen> {
       name: 'Design Community',
       lastMessage: 'Sent you the gallery spot in Daikanyama!',
       time: '24m',
+      avatarImage: 'assets/images/profiles/profile_3.jpg',
       kind: MessageKind.group,
       unreadCount: 2,
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
     ),
     MessageItem(
       id: '5',
       name: 'Tokyo Cafe Hoppers',
       lastMessage: 'Milo: Dropped the map pin for Shibuya roastery',
       time: '1h',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/defult_profile_2.png',
       kind: MessageKind.group,
       showChevron: true,
     ),
@@ -72,24 +61,24 @@ class _MessageScreenState extends State<MessageScreen> {
       name: 'Kenji',
       lastMessage: 'Which 35mm film stock did you shoot on?',
       time: '2h',
+      avatarImage: 'assets/images/profiles/profile_4.png',
       showChevron: true,
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
     ),
     MessageItem(
       id: '7',
       name: 'Group Therapy',
       lastMessage: 'Which 35mm film stock did you shoot on?',
       time: '2h',
+      avatarImage: 'assets/images/profiles/defult_profile_1.png',
       kind: MessageKind.group,
       showChevron: true,
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
     ),
     MessageItem(
       id: '8',
       name: 'Stina',
       lastMessage: "2 message requests from accounts you don't follow",
       time: '3h',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/profile_3.jpg',
       showChevron: true,
     ),
     MessageItem(
@@ -97,14 +86,14 @@ class _MessageScreenState extends State<MessageScreen> {
       name: 'Commy',
       lastMessage: '#AutumnFilmChallenge is live \u2014 share your top 4 shots',
       time: 'Yesterday',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/defult_profile_2.png',
     ),
     MessageItem(
       id: '10',
       name: 'Shinno',
       lastMessage: 'Sent you the video of an animal',
       time: '12m',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/profile_2.jpg',
       isRequest: true,
       unreadCount: 4,
     ),
@@ -113,16 +102,16 @@ class _MessageScreenState extends State<MessageScreen> {
       name: 'LINNA',
       lastMessage: 'Sent you the gallery spot in Daikanyama!',
       time: '24m',
+      avatarImage: 'assets/images/profiles/profile_4.png',
       isRequest: true,
       unreadCount: 2,
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
     ),
     MessageItem(
       id: '12',
       name: 'Tokyo Cafe Hoppers',
       lastMessage: 'Milo: Dropped the map pin for Shibuya roastery',
       time: '1h',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/defult_profile_1.png',
       kind: MessageKind.group,
       isRequest: true,
       showChevron: true,
@@ -132,11 +121,16 @@ class _MessageScreenState extends State<MessageScreen> {
       name: 'Commy',
       lastMessage: '#AutumnFilmChallenge is live \u2014 share your top 4 shots',
       time: 'Yesterday',
-      avatarImage: 'assets/images/profiles/profile_1.jpg',
+      avatarImage: 'assets/images/profiles/profile_2.jpg',
       isRequest: true,
     ),
   ];
 
+  @override
+  State<MessageScreen> createState() => _MessageScreenState();
+}
+
+class _MessageScreenState extends State<MessageScreen> {
   static const _instances = [
     InstanceItem(
       id: '1',
@@ -149,38 +143,50 @@ class _MessageScreenState extends State<MessageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _messages.where((m) => m.belongsTo(_selected)).toList();
+    final visible = MessageScreen.messages
+        .where((m) => m.belongsTo(_selected))
+        .toList();
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // PC: 40% of the window, at least 480. Phones: full width.
+    final contentWidth = screenWidth >= 600
+        ? (screenWidth * 0.4).clamp(480.0, screenWidth)
+        : screenWidth;
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
       body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
+        child: Center(
+          child: SizedBox(
+            width: contentWidth,
+            child: Stack(
               children: [
-                MessageHeader(
-                  onMenuTap: () => Scaffold.of(context).openDrawer(),
+                Column(
+                  children: [
+                    MessageHeader(
+                      onMenuTap: () => Scaffold.of(context).openDrawer(),
+                    ),
+                    const MessageSearchBar(),
+                    MessageCategoryTabs(
+                      selected: _selected,
+                      onSelected: (category) =>
+                          setState(() => _selected = category),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                        child: MessageList(items: visible),
+                      ),
+                    ),
+                  ],
                 ),
-                const MessageSearchBar(),
-                MessageCategoryTabs(
-                  selected: _selected,
-                  onSelected: (category) =>
-                      setState(() => _selected = category),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                    child: MessageList(items: visible),
-                  ),
+                const Positioned(
+                  right: 0,
+                  bottom: 16,
+                  child: InstanceStack(instances: _instances),
                 ),
               ],
             ),
-            const Positioned(
-              right: 0,
-              bottom: 16,
-              child: InstanceStack(instances: _instances),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:bluenote/screens/auth/otp_screen.dart';
 import 'package:bluenote/screens/auth/register_screen.dart';
 import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:bluenote/screens/main_screen/main_screen.dart';
+import 'package:bluenote/screens/message_screen.dart/create_group_screen.dart';
 import 'package:bluenote/screens/notification_screen/notification_screen.dart';
 import 'package:get/get.dart';
 
@@ -29,5 +30,6 @@ class AppPages {
       name: AppRoutes.notification,
       page: () => const NotificationScreen(),
     ),
+    GetPage(name: AppRoutes.creategrp, page: () => const CreateGroupScreen()),
   ];
 }
