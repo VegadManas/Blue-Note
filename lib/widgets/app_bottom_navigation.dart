@@ -26,18 +26,24 @@ class AppBottomNavigation extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              _item(0, 'Home', svgPath: "$path/homeicon.svg"),
-              _item(1, 'Trends', svgPath: "$path/trendsicon.svg"),
-              Expanded(
-                child: Center(child: _CreateButton(onTap: onCreateTap)),
+        child: Center(
+          heightFactor: 1, // stops the bar from filling the screen height
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  _item(0, 'Home', svgPath: "$path/homeicon.svg"),
+                  _item(1, 'Trends', svgPath: "$path/trendsicon.svg"),
+                  Expanded(
+                    child: Center(child: _CreateButton(onTap: onCreateTap)),
+                  ),
+                  _item(2, 'Messages', svgPath: "$path/message.svg"),
+                  _item(3, 'Me', svgPath: "$path/meprofileicon.svg"),
+                ],
               ),
-              _item(2, 'Messages', svgPath: "$path/trendsicon.svg"),
-              _item(3, 'Me', svgPath: "$path/meprofileicon.svg"),
-            ],
+            ),
           ),
         ),
       ),

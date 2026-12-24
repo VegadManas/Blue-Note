@@ -85,21 +85,27 @@ class _TrendsScreenState extends State<TrendsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
     return Scaffold(
       backgroundColor: AppColors.offWhite,
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            const TrendsSearchBar(),
-            CategoryChips(
-              categories: _chips,
-              selectedIndex: _selectedChip,
-              onSelected: (index) => setState(() => _selectedChip = index),
+        child: Center(
+          child: FractionallySizedBox(
+            widthFactor: isWide ? 0.4 : 1,
+            child: Column(
+              children: [
+                const TrendsSearchBar(),
+                CategoryChips(
+                  categories: _chips,
+                  selectedIndex: _selectedChip,
+                  onSelected: (index) => setState(() => _selectedChip = index),
+                ),
+                const Divider(height: 5, color: AppColors.border),
+                const Expanded(child: TrendsFeed(posts: _posts)),
+              ],
             ),
-            const Divider(height: 5, color: AppColors.border),
-            const Expanded(child: TrendsFeed(posts: _posts)),
-          ],
+          ),
         ),
       ),
     );

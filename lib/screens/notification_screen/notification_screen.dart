@@ -15,8 +15,10 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-  // Change this one number to make every notification tile bigger or smaller.
+  // Tile and text size on phones.
   static const double _tileScale = 1.15;
+  // Tile and text size on PC.
+  static const double _desktopTileScale = 0.9;
 
   int selectedIndex = 0;
 
@@ -146,76 +148,88 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Notification Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Get.back(),
-                    icon: const Icon(Icons.arrow_back, color: Colors.black),
+        child: Center(
+          child: FractionallySizedBox(
+            widthFactor: isWide ? 0.4 : 1,
+            child: Column(
+              children: [
+                // Notification Header
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
                   ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => Get.back(),
+                        icon: const Icon(Icons.arrow_back, color: Colors.black),
+                      ),
 
-                  Expanded(
-                    child: Center(
-                      child: ShaderMask(
-                        shaderCallback: (bounds) => const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primary2],
-                        ).createShader(bounds),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10.0),
-                          child: const Text(
-                            'Notification',
-                            style: TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                      Expanded(
+                        child: Center(
+                          child: ShaderMask(
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [AppColors.primary, AppColors.primary2],
+                            ).createShader(bounds),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10.0,
+                              ),
+                              child: Text(
+                                'Notification',
+                                style: TextStyle(
+                                  fontSize: isWide ? 28 : 40,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
 
-                  // Keeps title centered
-                  const SizedBox(width: 48),
-                ],
-              ),
-            ),
-
-            // Notification Categories
-            CategoryChips(
-              categories: categories,
-              selectedIndex: selectedIndex,
-              onSelected: (index) {
-                setState(() {
-                  selectedIndex = index;
-                });
-              },
-            ),
-
-            // Notification Content
-            Expanded(
-              child: Container(
-                color: AppColors.offWhite,
-                child: NotificationScale(
-                  scale: _tileScale,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-                    itemCount: _notifications.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) =>
-                        NotificationTile(item: _notifications[index]),
+                      // Keeps title centered
+                      const SizedBox(width: 48),
+                    ],
                   ),
                 ),
-              ),
+
+                // Notification Categories
+                CategoryChips(
+                  categories: categories,
+                  selectedIndex: selectedIndex,
+                  onSelected: (index) {
+                    setState(() {
+                      selectedIndex = index;
+                    });
+                  },
+                ),
+
+                // Notification Content
+                Expanded(
+                  child: Container(
+                    color: AppColors.offWhite,
+                    child: NotificationScale(
+                      scale: isWide ? _desktopTileScale : _tileScale,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+                        itemCount: _notifications.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) =>
+                            NotificationTile(item: _notifications[index]),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

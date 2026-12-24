@@ -204,7 +204,9 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      width: MediaQuery.sizeOf(context).width * 0.84,
+      width: MediaQuery.sizeOf(context).width >= 600
+          ? 360
+          : MediaQuery.sizeOf(context).width * 0.84,
       backgroundColor: AppColors.offWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
