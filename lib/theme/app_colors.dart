@@ -27,4 +27,5 @@ class AppColors {
   static const Color chipText = Color(0xFF3D2A4F);
   static const Color storyLive = Color(0xFFE5173F);
   static const Color likePink = Color(0xFFFF1F5B);
+  static const Color danger = Color(0xFFE5173F);
 }

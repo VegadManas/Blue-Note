@@ -1,4 +1,5 @@
 import 'package:bluenote/screens/home_screen/home_screen.dart';
+import 'package:bluenote/screens/home_screen/widgets/app_drawer.dart';
 import 'package:bluenote/screens/trends_screen/trends_screen.dart';
 import 'package:bluenote/widgets/app_bottom_navigation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const AppDrawer(),
       body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: _currentIndex,

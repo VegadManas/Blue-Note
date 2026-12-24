@@ -148,7 +148,9 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: Column(
           children: [
-            const AppHeader(),
+            // This context is above HomeScreen's Scaffold, so it finds
+            // MainScreen's Scaffold, which holds the drawer.
+            AppHeader(onMenuTap: () => Scaffold.of(context).openDrawer()),
             CategoryChips(
               categories: _categories,
               selectedIndex: _selectedCategory,
