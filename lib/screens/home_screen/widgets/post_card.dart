@@ -1,12 +1,21 @@
 /*
- One feed post: header, image, like / comment / share / favourite row,
- comment line and "view all comments".
- It receives a PostItem and keeps only the like and favourite toggle in its
- own state for now. Callbacks (onLikeChanged etc.) are where an API call or a
- GetX controller will plug in later. Icon file names are in PostIcons, so
- they can be changed in one place.
+ One feed post: header, image, actions, comments.
+ Extras:
+ isVideo   -> play button
+ songTitle -> song chip
+ isReel    -> tall 9:14 picture with a draggable progress bar (UI only)
+ double tap on the picture -> like (never removes a like)
+ three dots -> options bottom sheet (post_options_sheet.dart)
+ audio     -> mute / unmute button
+
+ Local state:
+ like, favorite, follow, repost, mute.
+
+ Callbacks can later connect to APIs or GetX controllers.
 */
+
 import 'package:bluenote/models/post_items.dart';
+import 'package:bluenote/screens/home_screen/widgets/post_option.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -18,6 +27,8 @@ class PostIcons {
   static const heartFilled = 'assets/icons/heart_filled.svg';
   static const heartOutline = 'assets/icons/heart_outline.svg';
   static const comment = 'assets/icons/comment.svg';
+  static const repost = 'assets/icons/repost.svg';
+  static const reposted = 'assets/incons/reposted.svg';
   static const share = 'assets/icons/share.svg';
   static const starFilled = 'assets/icons/star_filled.svg';
   static const starOutline = 'assets/icons/star_outline.svg';
@@ -29,28 +40,56 @@ class PostCard extends StatefulWidget {
     required this.post,
     this.onProfileTap,
     this.onMoreTap,
+    this.onOptionSelected,
+    this.onFollowChanged,
     this.onLikeChanged,
     this.onFavoriteChanged,
+    this.onMuteChanged,
     this.onCommentTap,
+    this.onRepostTap,
+    this.onRepostChanged,
     this.onShareTap,
+    this.onSeek,
   });
 
   final PostItem post;
   final VoidCallback? onProfileTap;
   final VoidCallback? onMoreTap;
+  final ValueChanged<PostOption>? onOptionSelected;
+  final ValueChanged<bool>? onFollowChanged;
   final ValueChanged<bool>? onLikeChanged;
   final ValueChanged<bool>? onFavoriteChanged;
+  final ValueChanged<bool>? onMuteChanged;
   final VoidCallback? onCommentTap;
+  final VoidCallback? onRepostTap;
+  final ValueChanged<bool>? onRepostChanged;
   final VoidCallback? onShareTap;
+
+  // Reel progress from 0 (start) to 1 (end). Connect the video player here.
+  final ValueChanged<double>? onSeek;
 
   @override
   State<PostCard> createState() => _PostCardState();
 }
 
-class _PostCardState extends State<PostCard> {
+class _PostCardState extends State<PostCard>
+    with AutomaticKeepAliveClientMixin {
+  // Keeps likes, follows and progress when the post scrolls off screen.
+  @override
+  bool get wantKeepAlive => true;
+
   late bool _isLiked;
   late int _likeCount;
   late bool _isFavorite;
+  late bool _isFollowing;
+  late bool _isReposted;
+  late int _repostCount;
+
+  bool _isMuted = true;
+  double _progress = 0;
+
+  // Goes up on every double tap to replay the heart animation.
+  int _heartBurst = 0;
 
   @override
   void initState() {
@@ -61,13 +100,24 @@ class _PostCardState extends State<PostCard> {
   @override
   void didUpdateWidget(covariant PostCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.post.id != widget.post.id) _syncWithPost();
+
+    if (oldWidget.post.id != widget.post.id) {
+      _syncWithPost();
+    }
   }
 
   void _syncWithPost() {
     _isLiked = widget.post.isLiked;
     _likeCount = widget.post.likeCount;
     _isFavorite = widget.post.isFavorite;
+    _isFollowing = widget.post.isFollowing;
+
+    _isReposted = false;
+    _repostCount = widget.post.repostCount;
+
+    _isMuted = true;
+    _progress = 0;
+    _heartBurst = 0;
   }
 
   void _toggleLike() {
@@ -75,12 +125,66 @@ class _PostCardState extends State<PostCard> {
       _isLiked = !_isLiked;
       _likeCount += _isLiked ? 1 : -1;
     });
+
     widget.onLikeChanged?.call(_isLiked);
+  }
+
+  // Double tap only adds a like. The heart button is the way to remove it.
+  void _likeByDoubleTap() {
+    final wasLiked = _isLiked;
+
+    setState(() {
+      _heartBurst++;
+      if (!wasLiked) {
+        _isLiked = true;
+        _likeCount++;
+      }
+    });
+
+    if (!wasLiked) widget.onLikeChanged?.call(true);
+  }
+
+  void _seek(double value) {
+    setState(() => _progress = value);
+
+    widget.onSeek?.call(value);
   }
 
   void _toggleFavorite() {
     setState(() => _isFavorite = !_isFavorite);
+
     widget.onFavoriteChanged?.call(_isFavorite);
+  }
+
+  void _toggleFollow() {
+    setState(() => _isFollowing = !_isFollowing);
+
+    widget.onFollowChanged?.call(_isFollowing);
+  }
+
+  void _toggleRepost() {
+    setState(() {
+      _isReposted = !_isReposted;
+      _repostCount += _isReposted ? 1 : -1;
+    });
+
+    widget.onRepostChanged?.call(_isReposted);
+    widget.onRepostTap?.call();
+  }
+
+  void _toggleMute() {
+    setState(() => _isMuted = !_isMuted);
+
+    widget.onMuteChanged?.call(_isMuted);
+  }
+
+  Future<void> _openOptions() async {
+    widget.onMoreTap?.call();
+
+    final option = await showPostOptionsSheet();
+    if (!mounted || option == null) return;
+
+    widget.onOptionSelected?.call(option);
   }
 
   String _formatCount(int value) => value.toString().replaceAllMapped(
@@ -90,6 +194,7 @@ class _PostCardState extends State<PostCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // needed by AutomaticKeepAliveClientMixin
     final post = widget.post;
 
     return Container(
@@ -98,10 +203,7 @@ class _PostCardState extends State<PostCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildHeader(post),
-          AspectRatio(
-            aspectRatio: 4 / 5,
-            child: SizedBox.expand(child: AppImage(post.postImage)),
-          ),
+          _buildImage(post),
           _buildActions(post),
           _buildComment(post),
           Container(height: 4, color: AppColors.chipBackground),
@@ -131,7 +233,9 @@ class _PostCardState extends State<PostCard> {
               child: ClipOval(child: AppImage(post.profileImage)),
             ),
           ),
+
           const SizedBox(width: 8),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,11 +259,135 @@ class _PostCardState extends State<PostCard> {
               ],
             ),
           ),
+
+          const SizedBox(width: 8),
+
+          // Follow / Following button
+          GestureDetector(
+            onTap: _toggleFollow,
+            child: _isFollowing
+                ? Container(
+                    height: 30,
+                    padding: const EdgeInsets.all(1.3),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primary, AppColors.primary2],
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 17),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: ShaderMask(
+                        shaderCallback: (bounds) => const LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary2],
+                        ).createShader(bounds),
+                        child: const Text(
+                          'Following',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : Container(
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primary, AppColors.primary2],
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: const Text(
+                      'Follow',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+          ),
+
           IconButton(
-            onPressed: widget.onMoreTap,
+            onPressed: _openOptions,
             color: AppColors.text,
             icon: const Icon(Icons.more_horiz),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildImage(PostItem post) {
+    final hasAudio = post.isReel || post.isVideo || post.songTitle != null;
+
+    return AspectRatio(
+      aspectRatio: post.isReel ? 9 / 14 : 4 / 5,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Only the picture listens for double taps, so the buttons on top
+          // of it still react at once.
+          GestureDetector(
+            onDoubleTap: _likeByDoubleTap,
+            behavior: HitTestBehavior.opaque,
+            child: AppImage(post.postImage),
+          ),
+
+          if (_heartBurst > 0)
+            IgnorePointer(child: _HeartBurst(key: ValueKey(_heartBurst))),
+
+          if (post.songTitle != null)
+            Positioned(
+              left: 12,
+              top: 12,
+              right: 70,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _OverlayChip(
+                  icon: Icons.music_note,
+                  text: post.songTitle!,
+                ),
+              ),
+            ),
+
+          if (post.isVideo)
+            const Positioned(
+              right: 12,
+              top: 12,
+              child: _OverlayCircle(icon: Icons.play_arrow),
+            ),
+
+          if (hasAudio)
+            Positioned(
+              right: 12,
+              // Sits higher on reels to leave room for the progress bar.
+              bottom: post.isReel ? 22 : 12,
+              child: GestureDetector(
+                onTap: _toggleMute,
+                child: _OverlayCircle(
+                  icon: _isMuted ? Icons.volume_off : Icons.volume_up,
+                ),
+              ),
+            ),
+
+          if (post.isReel)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _ReelProgressBar(value: _progress, onChanged: _seek),
+            ),
         ],
       ),
     );
@@ -170,11 +398,14 @@ class _PostCardState extends State<PostCard> {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       child: Row(
         children: [
+          // Like
           _ActionIcon(
             path: _isLiked ? PostIcons.heartFilled : PostIcons.heartOutline,
             onTap: _toggleLike,
           ),
+
           const SizedBox(width: 6),
+
           Text(
             _formatCount(_likeCount),
             style: TextStyle(
@@ -183,20 +414,40 @@ class _PostCardState extends State<PostCard> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(width: 18),
+
+          const SizedBox(width: 16),
+
+          // Comment
           _ActionIcon(path: PostIcons.comment, onTap: widget.onCommentTap),
+
           const SizedBox(width: 6),
-          Text(
-            _formatCount(post.commentCount),
-            style: const TextStyle(
-              color: AppColors.text,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+
+          _CountText(_formatCount(post.commentCount)),
+
+          const SizedBox(width: 16),
+
+          // Repost / Reposted
+          _ActionIcon(
+            path: _isReposted ? PostIcons.reposted : PostIcons.repost,
+            onTap: _toggleRepost,
           ),
-          const SizedBox(width: 18),
+
+          const SizedBox(width: 6),
+
+          _CountText(_formatCount(_repostCount)),
+
+          const SizedBox(width: 16),
+
+          // Share
           _ActionIcon(path: PostIcons.share, onTap: widget.onShareTap),
+
+          const SizedBox(width: 6),
+
+          _CountText(_formatCount(post.shareCount)),
+
           const Spacer(),
+
+          // Favorite
           _ActionIcon(
             path: _isFavorite ? PostIcons.starFilled : PostIcons.starOutline,
             onTap: _toggleFavorite,
@@ -228,7 +479,9 @@ class _PostCardState extends State<PostCard> {
               height: 1.4,
             ),
           ),
+
           const SizedBox(height: 4),
+
           GestureDetector(
             onTap: widget.onCommentTap,
             child: Text(
@@ -256,6 +509,153 @@ class _ActionIcon extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: SvgPicture.asset(path, width: 24, height: 24),
+      ),
+    );
+  }
+}
+
+class _CountText extends StatelessWidget {
+  const _CountText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        color: AppColors.text,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+  }
+}
+
+// Thin bar at the bottom of a reel. Its full width is the whole video.
+// Tap or drag sideways to move backward and forward.
+class _ReelProgressBar extends StatelessWidget {
+  const _ReelProgressBar({required this.value, required this.onChanged});
+
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        void seekTo(double dx) => onChanged((dx / width).clamp(0.0, 1.0));
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) => seekTo(details.localPosition.dx),
+          onHorizontalDragStart: (details) => seekTo(details.localPosition.dx),
+          onHorizontalDragUpdate: (details) => seekTo(details.localPosition.dx),
+          // Taller than the visible line so a finger can catch it.
+          child: SizedBox(
+            height: 20,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Container(
+                width: width,
+                height: 3,
+                color: const Color(0x66FFFFFF),
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  width: width * value,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.primary, AppColors.primary2],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// Big heart that pops up and fades out after a double tap.
+class _HeartBurst extends StatelessWidget {
+  const _HeartBurst({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      builder: (context, t, child) => Opacity(
+        opacity: t < 0.7 ? 1.0 : ((1 - t) / 0.3).clamp(0.0, 1.0),
+        child: Transform.scale(
+          scale: Curves.easeOutBack.transform((t * 2.5).clamp(0.0, 1.0)),
+          child: child,
+        ),
+      ),
+      child: const Center(
+        child: Icon(Icons.favorite, size: 96, color: AppColors.likePink),
+      ),
+    );
+  }
+}
+
+class _OverlayCircle extends StatelessWidget {
+  const _OverlayCircle({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: const BoxDecoration(
+        color: Color(0x99000000),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: AppColors.white, size: 20),
+    );
+  }
+}
+
+class _OverlayChip extends StatelessWidget {
+  const _OverlayChip({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0x99000000),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: AppColors.white, size: 14),
+
+          const SizedBox(width: 4),
+
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

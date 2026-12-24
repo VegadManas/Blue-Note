@@ -5,6 +5,7 @@
  wider or narrower. The parent passes the data and the callbacks.
 */
 import 'package:bluenote/models/suggested_creator.dart';
+import 'package:bluenote/screens/home_screen/widgets/section_menu_button.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ class PopularSection extends StatelessWidget {
     this.onSeeAllTap,
     this.onFollowTap,
     this.onDismiss,
+    this.onHideAll,
   });
 
   final List<SuggestedCreator> creators;
@@ -26,6 +28,7 @@ class PopularSection extends StatelessWidget {
   final VoidCallback? onSeeAllTap;
   final ValueChanged<SuggestedCreator>? onFollowTap;
   final ValueChanged<SuggestedCreator>? onDismiss;
+  final VoidCallback? onHideAll;
 
   static const double _cardHeight = 190;
 
@@ -45,7 +48,6 @@ class PopularSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   title,
@@ -55,6 +57,7 @@ class PopularSection extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                const Spacer(),
                 GestureDetector(
                   onTap: onSeeAllTap,
                   child: const Text(
@@ -66,6 +69,8 @@ class PopularSection extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(width: 14),
+                SectionMenuButton(onHideAll: onHideAll),
               ],
             ),
           ),
