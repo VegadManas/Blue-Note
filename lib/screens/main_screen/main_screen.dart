@@ -23,15 +23,34 @@ class _MainScreenState extends State<MainScreen> {
     ProfileScreen(),
   ];
 
+  void _selectPage(int index) => setState(() => _currentIndex = index);
+
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+
     return Scaffold(
       drawer: const AppDrawer(),
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: AppBottomNavigation(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+      body: Row(
+        children: [
+          if (isDesktop)
+            AppBottomNavigation(
+              vertical: true,
+              currentIndex: _currentIndex,
+              onTap: _selectPage,
+            ),
+          Expanded(
+            key: const ValueKey('pages'),
+            child: IndexedStack(index: _currentIndex, children: _pages),
+          ),
+        ],
       ),
+      bottomNavigationBar: isDesktop
+          ? null
+          : AppBottomNavigation(
+              currentIndex: _currentIndex,
+              onTap: _selectPage,
+            ),
     );
   }
 }

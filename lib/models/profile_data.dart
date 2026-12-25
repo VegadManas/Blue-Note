@@ -4,7 +4,9 @@
  isNewUser -> true while the user has no posts. A new user sees the follow
               suggestions ("Popular on BlueNote") and empty tab messages. An
               established user will see their posts instead and no suggestions.
- avatarImage can be an asset path or an http URL. Later an API response
+ avatarImage and coverImage can be an asset path or an http URL. coverImage is
+ the picture behind the header, when it is null a plain gradient is shown.
+ Later an API response
  (fromJson) can be mapped into this class.
 */
 class ProfileData {
@@ -14,6 +16,7 @@ class ProfileData {
     required this.location,
     required this.bio,
     required this.avatarImage,
+    this.coverImage,
     this.followingCount = 0,
     this.followersCount = 0,
     this.likesCount = 0,
@@ -25,6 +28,7 @@ class ProfileData {
   final String location;
   final String bio;
   final String avatarImage;
+  final String? coverImage;
   final int followingCount;
   final int followersCount;
   final int likesCount;

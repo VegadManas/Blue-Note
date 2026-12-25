@@ -23,15 +23,18 @@ class AppHeader extends StatelessWidget {
       color: AppColors.white,
       child: Row(
         children: [
-          IconButton(
-            onPressed: onMenuTap,
-            color: AppColors.text,
-            icon: SvgPicture.asset(
-              "assets/icons/header_icon/menu.svg",
-              width: 14,
-              height: 14,
+          if (MediaQuery.sizeOf(context).width >= 900)
+            const SizedBox(width: 48) // keeps the title centred
+          else
+            IconButton(
+              onPressed: onMenuTap,
+              color: AppColors.text,
+              icon: SvgPicture.asset(
+                "assets/icons/header_icon/menu.svg",
+                width: 14,
+                height: 14,
+              ),
             ),
-          ),
           Expanded(
             child: Center(
               child: ShaderMask(

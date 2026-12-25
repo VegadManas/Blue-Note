@@ -2,8 +2,9 @@
  Dark gradient top part of the Profile screen: menu, "Change Background" and
  share buttons, profile picture with a "+" badge, name, BlueNote ID, location
  chip, bio, the three counts (Following, Followers, Likes) and the Edit
- Profile button. It draws behind the status bar, so it adds the top safe area
- itself. Everything comes from ProfileData, every button has a callback.
+ Profile button. If ProfileData.coverImage is set it is shown behind the
+ content with a dark fade, otherwise a plain gradient is used. It draws
+ behind the status bar, so it adds the top safe area itself. Everything comes from ProfileData, every button has a callback.
 */
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/theme/app_colors.dart';
@@ -40,36 +41,82 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        8,
-        MediaQuery.paddingOf(context).top + 4,
-        16,
-        20,
-      ),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.primary, AppColors.primary2],
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+
+    return Stack(
+      children: [
+        Positioned.fill(child: _buildBackground()),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.fromLTRB(
+            8,
+            MediaQuery.paddingOf(context).top + 4,
+            isDesktop ? 32 : 16,
+            isDesktop ? 32 : 20,
+          ),
+          child: isDesktop
+              ? _buildDesktop()
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildTopRow(),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildProfileRow(),
+                          const SizedBox(height: 14),
+                          Text(
+                            profile.bio,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 14,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _buildStatsRow(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildTopRow(),
-          Padding(
-            padding: const EdgeInsets.only(left: 8),
+      ],
+    );
+  }
+
+  // PC: background and share at the top, details on the left.
+  Widget _buildDesktop() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              _buildBackgroundButton(),
+              const SizedBox(width: 8),
+              _buildShareButton(),
+            ],
+          ),
+        ),
+        const SizedBox(height: 100), // banner height
+        Padding(
+          padding: const EdgeInsets.only(left: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildProfileRow(),
+                _buildProfileRow(nameAction: _buildEditButton()),
                 const SizedBox(height: 14),
                 Text(
                   profile.bio,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.white,
                     fontSize: 14,
@@ -77,12 +124,43 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _buildStatsRow(),
+                _buildStats(),
               ],
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBackground() {
+    final cover = profile.coverImage;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.primary, AppColors.primary2],
+            ),
+          ),
+        ),
+        if (cover != null) ...[
+          AppImage(cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x99000000), Color(0xCC000000)],
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -95,39 +173,44 @@ class ProfileHeader extends StatelessWidget {
           icon: const Icon(Icons.menu),
         ),
         const Spacer(),
-        GestureDetector(
-          onTap: onChangeBackgroundTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: _glass,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0x66FFFFFF)),
-            ),
-            child: const Text(
-              'Change Background',
-              style: TextStyle(color: AppColors.white, fontSize: 15),
-            ),
-          ),
-        ),
+        _buildBackgroundButton(),
         const SizedBox(width: 4),
-        IconButton(
-          onPressed: onShareTap,
-          icon: SvgPicture.asset(
-            _shareIcon,
-            width: 24,
-            height: 24,
-            colorFilter: const ColorFilter.mode(
-              AppColors.white,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
+        _buildShareButton(),
       ],
     );
   }
 
-  Widget _buildProfileRow() {
+  Widget _buildBackgroundButton() {
+    return GestureDetector(
+      onTap: onChangeBackgroundTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: _glass,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0x66FFFFFF)),
+        ),
+        child: const Text(
+          'Change Background',
+          style: TextStyle(color: AppColors.white, fontSize: 15),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShareButton() {
+    return IconButton(
+      onPressed: onShareTap,
+      icon: SvgPicture.asset(
+        _shareIcon,
+        width: 24,
+        height: 24,
+        colorFilter: const ColorFilter.mode(AppColors.white, BlendMode.srcIn),
+      ),
+    );
+  }
+
+  Widget _buildProfileRow({Widget? nameAction}) {
     return Row(
       children: [
         GestureDetector(
@@ -173,15 +256,25 @@ class ProfileHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                profile.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                ),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      profile.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (nameAction != null) ...[
+                    const SizedBox(width: 16),
+                    nameAction,
+                  ],
+                ],
               ),
               const SizedBox(height: 2),
               Wrap(
@@ -222,6 +315,19 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
+  Widget _buildStats() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Stat(value: _formatCount(profile.followingCount), label: 'Following'),
+        const SizedBox(width: 22),
+        _Stat(value: _formatCount(profile.followersCount), label: 'Followers'),
+        const SizedBox(width: 22),
+        _Stat(value: _formatCount(profile.likesCount), label: 'Likes'),
+      ],
+    );
+  }
+
   Widget _buildStatsRow() {
     return Row(
       children: [
@@ -229,47 +335,39 @@ class ProfileHeader extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Row(
-              children: [
-                _Stat(
-                  value: _formatCount(profile.followingCount),
-                  label: 'Following',
-                ),
-                const SizedBox(width: 22),
-                _Stat(
-                  value: _formatCount(profile.followersCount),
-                  label: 'Followers',
-                ),
-                const SizedBox(width: 22),
-                _Stat(value: _formatCount(profile.likesCount), label: 'Likes'),
-              ],
-            ),
+            child: _buildStats(),
           ),
         ),
         const SizedBox(width: 12),
         const Spacer(),
-        GestureDetector(
-          onTap: onEditProfileTap,
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: _glass,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0x66FFFFFF)),
-            ),
-            child: const Text(
-              'Edit Profile',
-              style: TextStyle(
-                color: AppColors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+        _buildEditButton(),
+      ],
+    );
+  }
+
+  Widget _buildEditButton() {
+    return GestureDetector(
+      onTap: onEditProfileTap,
+      child: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: _glass,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x66FFFFFF)),
+        ),
+        child: const Center(
+          widthFactor: 1,
+          child: Text(
+            'Edit Profile',
+            style: TextStyle(
+              color: AppColors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -289,7 +387,7 @@ class _Stat extends StatelessWidget {
           value,
           style: const TextStyle(
             color: AppColors.white,
-            fontSize: 30,
+            fontSize: 35,
             fontWeight: FontWeight.w600,
           ),
         ),

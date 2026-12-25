@@ -71,7 +71,8 @@ class ProfileEmptyState extends StatelessWidget {
                 onTap: onButtonTap,
                 child: Container(
                   height: 42,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  width: MediaQuery.of(context).size.width * 0.5,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: _gradient,

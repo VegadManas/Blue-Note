@@ -1,71 +1,114 @@
 /*
- The row under the header with the round "New" button (add a highlight). Only
- the New button exists for now. Later the user's own highlights can be added
- to this row. onNewTap is the place for the action.
- The button has a purple to blue gradient ring, a small gap and a grey
- circle with a plus. The gap uses the page background colour.
+ The row under the header: the round "New" button followed by the user's
+ highlights (round picture with a gradient ring and a label). It scrolls
+ sideways. The parent passes the highlights list, so an empty list shows only
+ the New button (new user).
 */
+import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileHighlightsRow extends StatelessWidget {
-  const ProfileHighlightsRow({super.key, this.onNewTap});
+  const ProfileHighlightsRow({
+    super.key,
+    this.highlights = const [],
+    this.onNewTap,
+    this.onHighlightTap,
+  });
 
+  final List<ProfileHighlight> highlights;
   final VoidCallback? onNewTap;
+  final ValueChanged<ProfileHighlight>? onHighlightTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: GestureDetector(
-          onTap: onNewTap,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                padding: const EdgeInsets.all(2.5),
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+
+    return SizedBox(
+      height: isDesktop ? 136 : 92,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        itemCount: highlights.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return _Bubble(
+              label: 'New',
+              onTap: onNewTap,
+              child: Container(
                 decoration: const BoxDecoration(
+                  color: AppColors.muted,
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.button, AppColors.primary2],
-                  ),
                 ),
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    color: AppColors.offWhite,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: Color.fromARGB(255, 190, 188, 192),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.add,
-                      color: AppColors.text,
-                      size: 26,
-                    ),
-                  ),
+                child: const Icon(Icons.add, color: AppColors.text, size: 26),
+              ),
+            );
+          }
+          final item = highlights[index - 1];
+          return _Bubble(
+            label: item.label,
+            onTap: () => onHighlightTap?.call(item),
+            child: ClipOval(child: AppImage(item.imagePath)),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.label, required this.child, this.onTap});
+
+  final String label;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    final size = isDesktop ? 96.0 : 60.0;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: size + 4,
+        child: Column(
+          children: [
+            Container(
+              width: size,
+              height: size,
+              padding: const EdgeInsets.all(2.5),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.button, AppColors.primary2],
                 ),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'New',
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  color: AppColors.offWhite,
+                  shape: BoxShape.circle,
                 ),
+                child: child,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: isDesktop ? 14 : 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );

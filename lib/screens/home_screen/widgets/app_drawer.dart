@@ -197,6 +197,7 @@ class AppDrawer extends StatelessWidget {
           title: 'Community Rules',
           iconPath: DrawerIcons.communityRules,
         ),
+        DrawerMenuItem(title: 'Help Center', iconPath: DrawerIcons.helpCenter),
       ],
     ),
   ];
@@ -243,7 +244,6 @@ class AppDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            _buildBottomBar(),
           ],
         ),
       ),
@@ -374,50 +374,6 @@ class AppDrawer extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildBottomBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _BottomAction(label: 'Scan', iconPath: DrawerIcons.scan),
-          _BottomAction(label: 'Help Center', iconPath: DrawerIcons.helpCenter),
-          _BottomAction(label: 'Settings', iconPath: DrawerIcons.settings),
-        ],
-      ),
-    );
-  }
-}
-
-class _BottomAction extends StatelessWidget {
-  const _BottomAction({required this.label, required this.iconPath});
-
-  final String label;
-  final String iconPath;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SvgPicture.asset(iconPath, width: 24, height: 24),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.text,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
     );
   }
 }
