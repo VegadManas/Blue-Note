@@ -275,7 +275,7 @@ class AppDrawer extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -315,7 +315,11 @@ class AppDrawer extends StatelessWidget {
         decoration: InputDecoration(
           hintText: 'Search settings & activity',
           hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.text),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 20,
+            color: AppColors.black,
+          ),
           isDense: true,
           filled: true,
           fillColor: AppColors.chipBackground,
@@ -354,7 +358,7 @@ class AppDrawer extends StatelessWidget {
                     Text(
                       'Accounts Center',
                       style: TextStyle(
-                        color: AppColors.text,
+                        color: AppColors.black,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -369,7 +373,7 @@ class AppDrawer extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20, color: AppColors.text),
+              const Icon(Icons.chevron_right, size: 20, color: AppColors.black),
             ],
           ),
         ),

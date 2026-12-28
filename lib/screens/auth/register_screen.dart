@@ -64,7 +64,7 @@ class RegisterScreen extends StatelessWidget {
                                 const Text(
                                   'Create your account',
                                   style: TextStyle(
-                                    color: AppColors.text,
+                                    color: AppColors.black,
                                     fontSize: 28,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -90,7 +90,7 @@ class RegisterScreen extends StatelessWidget {
                             left: 12,
                             child: IconButton(
                               tooltip: 'Back',
-                              color: AppColors.text,
+                              color: AppColors.black,
                               icon: const Icon(Icons.arrow_back),
                               onPressed: () => Get.back(),
                             ),

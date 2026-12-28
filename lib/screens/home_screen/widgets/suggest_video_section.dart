@@ -63,7 +63,7 @@ class SuggestedVideosSection extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        color: AppColors.text,
+                        color: AppColors.black,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),

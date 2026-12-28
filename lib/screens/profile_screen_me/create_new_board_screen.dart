@@ -34,7 +34,7 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
   static const _heading = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w700,
-    color: AppColors.text,
+    color: AppColors.black,
   );
 
   static final _outline = OutlineInputBorder(
@@ -93,14 +93,14 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
         centerTitle: true,
         leading: IconButton(
           onPressed: Get.back,
-          icon: const Icon(Icons.close, color: AppColors.text),
+          icon: const Icon(Icons.close, color: AppColors.black),
         ),
         title: const Text(
           'Create board',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: AppColors.black,
           ),
         ),
         shape: const Border(bottom: BorderSide(color: AppColors.border)),
@@ -196,7 +196,7 @@ class _IdeaChips extends StatelessWidget {
           ActionChip(
             label: Text(
               idea,
-              style: const TextStyle(fontSize: 13, color: AppColors.text),
+              style: const TextStyle(fontSize: 13, color: AppColors.black),
             ),
             backgroundColor: AppColors.chipBackground,
             side: const BorderSide(color: AppColors.chipBorder),

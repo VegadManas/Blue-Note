@@ -35,7 +35,7 @@ class ProfileSectionTitle extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              color: AppColors.text,
+              color: AppColors.black,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -113,8 +113,9 @@ class _CollectionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
         decoration: BoxDecoration(
-          color: AppColors.muted,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.black),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -131,7 +132,7 @@ class _CollectionCard extends StatelessWidget {
             Text(
               item.title,
               style: const TextStyle(
-                color: AppColors.text,
+                color: AppColors.black,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),

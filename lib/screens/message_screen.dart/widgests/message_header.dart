@@ -28,7 +28,7 @@ class MessageHeader extends StatelessWidget {
           else
             IconButton(
               onPressed: onMenuTap,
-              color: AppColors.text,
+              color: AppColors.black,
               icon: SvgPicture.asset(
                 "assets/icons/header_icon/menu.svg",
                 width: 14,
@@ -53,7 +53,7 @@ class MessageHeader extends StatelessWidget {
             onPressed: () {
               Get.toNamed(AppRoutes.creategrp);
             },
-            color: AppColors.text,
+            color: AppColors.black,
             icon: SvgPicture.asset(
               "assets/icons/message_screen_icons/add_ppl.svg",
               width: 24,

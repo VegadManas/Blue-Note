@@ -108,7 +108,7 @@ class AppBottomNavigation extends StatelessWidget {
   }
 
   Widget _item(int index, String label, String svgPath) {
-    final color = currentIndex == index ? AppColors.button : AppColors.text;
+    final color = currentIndex == index ? AppColors.button : AppColors.black;
 
     return InkWell(
       onTap: () => onTap(index),

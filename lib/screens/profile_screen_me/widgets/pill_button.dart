@@ -23,7 +23,7 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentColor = filled ? AppColors.white : AppColors.text;
+    final contentColor = filled ? AppColors.white : AppColors.black;
     Widget? leading;
 
     if (svgAsset != null) {

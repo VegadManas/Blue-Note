@@ -36,7 +36,9 @@ class _TrendPostCardState extends State<TrendPostCard> {
 
   @override
   Widget build(BuildContext context) {
-    final likeColor = widget.post.isLiked ? AppColors.likePink : AppColors.text;
+    final likeColor = widget.post.isLiked
+        ? AppColors.likePink
+        : AppColors.black;
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -73,7 +75,7 @@ class _TrendPostCardState extends State<TrendPostCard> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.text,
+                      color: AppColors.black,
                       fontSize: 14,
                       height: 1.35,
                       fontWeight: FontWeight.w500,
@@ -96,7 +98,7 @@ class _TrendPostCardState extends State<TrendPostCard> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.text,
+                            color: AppColors.black,
                             fontSize: 13,
                           ),
                         ),

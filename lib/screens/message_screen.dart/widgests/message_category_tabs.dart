@@ -148,7 +148,7 @@ class _CategoryTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: isSelected ? AppColors.white : AppColors.text,
+                color: isSelected ? AppColors.white : AppColors.black,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

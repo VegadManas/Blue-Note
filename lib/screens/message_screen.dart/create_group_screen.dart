@@ -53,7 +53,7 @@ class CreateGroupScreen extends StatelessWidget {
                             child: Text(
                               'Suggested',
                               style: TextStyle(
-                                color: AppColors.text,
+                                color: AppColors.black,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -92,14 +92,14 @@ class CreateGroupScreen extends StatelessWidget {
             left: 4,
             child: IconButton(
               onPressed: () => Get.back(),
-              color: AppColors.text,
+              color: AppColors.black,
               icon: const Icon(Icons.arrow_back),
             ),
           ),
           const Text(
             'New Group Chat',
             style: TextStyle(
-              color: AppColors.text,
+              color: AppColors.black,
               fontSize: 19,
               fontWeight: FontWeight.w700,
             ),
@@ -156,14 +156,14 @@ class CreateGroupScreen extends StatelessWidget {
                   Text(
                     'Create Group with a link',
                     style: TextStyle(
-                      color: AppColors.text,
+                      color: AppColors.black,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     'Anyone with the link can join the group.',
-                    style: TextStyle(color: AppColors.text, fontSize: 11),
+                    style: TextStyle(color: AppColors.black, fontSize: 11),
                   ),
                 ],
               ),

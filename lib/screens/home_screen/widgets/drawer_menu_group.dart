@@ -73,7 +73,7 @@ class _MenuRow extends StatelessWidget {
       case DrawerItemStyle.danger:
         return AppColors.danger;
       case DrawerItemStyle.normal:
-        return AppColors.text;
+        return AppColors.black;
     }
   }
 
@@ -116,7 +116,7 @@ class _MenuRow extends StatelessWidget {
                 style: const TextStyle(color: AppColors.muted, fontSize: 13),
               )
             else if (item.showChevron)
-              const Icon(Icons.chevron_right, size: 20, color: AppColors.text),
+              const Icon(Icons.chevron_right, size: 20, color: AppColors.black),
           ],
         ),
       ),

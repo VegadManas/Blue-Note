@@ -14,7 +14,7 @@ import 'package:bluenote/widgets/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 TextStyle _bodyStyle(double s) =>
-    TextStyle(color: AppColors.text, fontSize: 14 * s, height: 1.35);
+    TextStyle(color: AppColors.black, fontSize: 14 * s, height: 1.35);
 
 const _boldStyle = TextStyle(fontWeight: FontWeight.w700);
 
@@ -28,6 +28,7 @@ class CommentNotificationTile extends StatelessWidget {
 
   final NotificationItem item;
   final VoidCallback? onTap;
+
   final VoidCallback? onReplyTap;
 
   @override
@@ -59,7 +60,7 @@ class CommentNotificationTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: AppColors.text,
+                          color: AppColors.black,
                           fontSize: 15 * s,
                           fontWeight: FontWeight.w700,
                         ),
@@ -86,7 +87,7 @@ class CommentNotificationTile extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppColors.text,
+                            color: AppColors.black,
                             fontSize: 11.5 * s,
                           ),
                         ),
@@ -342,7 +343,7 @@ class _TimeText extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        color: AppColors.text,
+        color: AppColors.black,
         fontSize: 13 * s,
         fontWeight: FontWeight.w500,
       ),

@@ -79,7 +79,7 @@ class BoardCard extends StatelessWidget {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: AppColors.black,
           ),
         ),
       ],

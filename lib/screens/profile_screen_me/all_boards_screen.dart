@@ -84,14 +84,14 @@ class _AllBoardsScreenState extends State<AllBoardsScreen> {
         titleSpacing: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: const Icon(Icons.arrow_back, color: AppColors.text),
+          icon: const Icon(Icons.arrow_back, color: AppColors.black),
         ),
         title: const Text(
           'All boards',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: AppColors.black,
           ),
         ),
         shape: const Border(bottom: BorderSide(color: AppColors.border)),
@@ -208,7 +208,7 @@ class _BoardSearchField extends StatelessWidget {
             controller.clear();
             onChanged();
           },
-          icon: const Icon(Icons.close, size: 18, color: AppColors.text),
+          icon: const Icon(Icons.close, size: 18, color: AppColors.black),
         ),
       ),
     );

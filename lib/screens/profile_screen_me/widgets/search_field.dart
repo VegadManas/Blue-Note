@@ -40,7 +40,7 @@ class SearchField extends StatelessWidget {
                   controller.clear();
                   onChanged();
                 },
-                icon: const Icon(Icons.close, size: 18, color: AppColors.text),
+                icon: const Icon(Icons.close, size: 18, color: AppColors.black),
               )
             : null,
       ),

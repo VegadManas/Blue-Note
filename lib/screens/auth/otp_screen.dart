@@ -55,7 +55,7 @@ class _OtpScreenState extends State<OtpScreen> {
         const Text(
           '6-digit OTP code',
           style: TextStyle(
-            color: AppColors.text,
+            color: AppColors.black,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -142,7 +142,7 @@ class _OtpScreenState extends State<OtpScreen> {
       child: Text(
         digit ?? '•',
         style: TextStyle(
-          color: digit == null ? AppColors.hint : AppColors.text,
+          color: digit == null ? AppColors.hint : AppColors.black,
           fontSize: digit == null ? 16 : 24,
           fontWeight: FontWeight.bold,
         ),

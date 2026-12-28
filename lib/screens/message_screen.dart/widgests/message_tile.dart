@@ -48,7 +48,7 @@ class MessageTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.text,
+                      color: AppColors.black,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                     ),
@@ -74,7 +74,7 @@ class MessageTile extends StatelessWidget {
                 Text(
                   item.time,
                   style: const TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.black,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -114,7 +114,7 @@ class MessageTile extends StatelessWidget {
       );
     }
     if (item.showChevron) {
-      return const Icon(Icons.chevron_right, size: 20, color: AppColors.text);
+      return const Icon(Icons.chevron_right, size: 20, color: AppColors.black);
     }
     return const SizedBox(height: 22);
   }

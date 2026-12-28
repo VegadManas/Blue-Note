@@ -50,7 +50,7 @@ class LoginScreen extends StatelessWidget {
                             const Text(
                               'Welcome back',
                               style: TextStyle(
-                                color: AppColors.text,
+                                color: AppColors.black,
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),

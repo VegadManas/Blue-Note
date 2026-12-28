@@ -42,7 +42,7 @@ class _InputFieldState extends State<InputField> {
         Text(
           widget.label,
           style: const TextStyle(
-            color: AppColors.text,
+            color: AppColors.black,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

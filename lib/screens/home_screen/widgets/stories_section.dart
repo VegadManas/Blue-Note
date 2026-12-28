@@ -137,7 +137,7 @@ class _StoryBubble extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: AppColors.text,
+                color: AppColors.black,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),

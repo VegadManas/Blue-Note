@@ -47,7 +47,7 @@ class _PostOptionsSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Small line at the top of the sheet.
-              Container(width: 36, height: 1.5, color: AppColors.text),
+              Container(width: 36, height: 1.5, color: AppColors.black),
               const SizedBox(height: 14),
               for (final option in PostOption.values) _OptionRow(option),
             ],
@@ -67,7 +67,7 @@ class _OptionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = option == PostOption.report
         ? AppColors.danger
-        : AppColors.text;
+        : AppColors.black;
 
     return InkWell(
       onTap: () => Get.back(result: option),

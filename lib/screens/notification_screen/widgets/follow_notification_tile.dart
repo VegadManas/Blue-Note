@@ -55,7 +55,7 @@ class FollowNotificationTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.black,
                     fontSize: 15 * s,
                     fontWeight: FontWeight.w700,
                   ),

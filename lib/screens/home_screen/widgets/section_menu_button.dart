@@ -39,7 +39,7 @@ class SectionMenuButton extends StatelessWidget {
           ),
         ),
       ],
-      child: const Icon(Icons.more_horiz, color: AppColors.text),
+      child: const Icon(Icons.more_horiz, color: AppColors.black),
     );
   }
 }

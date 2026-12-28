@@ -53,7 +53,7 @@ class PinnedBoardsSection extends StatelessWidget {
                 const Text(
                   'Pinned Boards',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.black,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -141,7 +141,7 @@ class _BoardCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: AppColors.text,
+                color: AppColors.black,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -166,7 +166,7 @@ class _BoardMosaic extends StatelessWidget {
 
   Widget _tile(int index) => index < images.length
       ? SizedBox.expand(child: AppImage(images[index]))
-      : const ColoredBox(color: AppColors.muted);
+      : const ColoredBox(color: AppColors.pin_chip_back);
 
   @override
   Widget build(BuildContext context) {

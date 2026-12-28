@@ -94,7 +94,7 @@ class AuthLayout extends StatelessWidget {
           left: 12,
           child: IconButton(
             tooltip: 'Back',
-            color: AppColors.text,
+            color: AppColors.black,
             icon: const Icon(Icons.arrow_back),
             onPressed: () => Get.back(),
           ),
@@ -153,7 +153,7 @@ class AuthTitle extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        color: AppColors.text,
+        color: AppColors.black,
         fontSize: 28,
         height: 1.2,
         fontWeight: FontWeight.bold,

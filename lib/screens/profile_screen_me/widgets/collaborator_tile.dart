@@ -42,7 +42,7 @@ class CollaboratorTile extends StatelessWidget {
               children: [
                 Text(
                   friend.name,
-                  style: const TextStyle(fontSize: 14, color: AppColors.text),
+                  style: const TextStyle(fontSize: 14, color: AppColors.black),
                 ),
                 Text(
                   friend.username,

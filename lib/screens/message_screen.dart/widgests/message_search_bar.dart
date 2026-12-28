@@ -25,7 +25,11 @@ class MessageSearchBar extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: AppColors.hint, fontSize: 15),
-          prefixIcon: const Icon(Icons.search, color: AppColors.text, size: 26),
+          prefixIcon: const Icon(
+            Icons.search,
+            color: AppColors.black,
+            size: 26,
+          ),
           filled: true,
           fillColor: AppColors.chipBackground,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),

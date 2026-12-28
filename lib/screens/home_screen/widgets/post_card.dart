@@ -245,7 +245,7 @@ class _PostCardState extends State<PostCard>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.black,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -320,7 +320,7 @@ class _PostCardState extends State<PostCard>
 
           IconButton(
             onPressed: _openOptions,
-            color: AppColors.text,
+            color: AppColors.black,
             icon: const Icon(Icons.more_horiz),
           ),
         ],
@@ -409,7 +409,7 @@ class _PostCardState extends State<PostCard>
           Text(
             _formatCount(_likeCount),
             style: TextStyle(
-              color: _isLiked ? AppColors.likePink : AppColors.text,
+              color: _isLiked ? AppColors.likePink : AppColors.black,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -474,7 +474,7 @@ class _PostCardState extends State<PostCard>
               ],
             ),
             style: const TextStyle(
-              color: AppColors.text,
+              color: AppColors.black,
               fontSize: 14,
               height: 1.4,
             ),
@@ -524,7 +524,7 @@ class _CountText extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        color: AppColors.text,
+        color: AppColors.black,
         fontSize: 14,
         fontWeight: FontWeight.w500,
       ),

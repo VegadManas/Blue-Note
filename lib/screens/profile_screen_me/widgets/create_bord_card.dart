@@ -26,7 +26,7 @@ class CreateBoardCard extends StatelessWidget {
           height: height,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: AppColors.pin_bords_empty,
+            color: AppColors.pin_chip_back,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Stack(

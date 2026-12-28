@@ -39,10 +39,10 @@ class ProfileHighlightsRow extends StatelessWidget {
               onTap: onNewTap,
               child: Container(
                 decoration: const BoxDecoration(
-                  color: AppColors.muted,
+                  color: AppColors.pin_chip_back,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.add, color: AppColors.text, size: 26),
+                child: const Icon(Icons.add, color: AppColors.black, size: 26),
               ),
             );
           }
@@ -103,7 +103,7 @@ class _Bubble extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: AppColors.text,
+                color: AppColors.black,
                 fontSize: isDesktop ? 14 : 12,
                 fontWeight: FontWeight.w700,
               ),

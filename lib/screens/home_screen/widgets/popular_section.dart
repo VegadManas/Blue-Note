@@ -52,7 +52,7 @@ class PopularSection extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.black,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -158,7 +158,7 @@ class _CreatorCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.text,
+                        color: AppColors.black,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -207,7 +207,7 @@ class _CreatorCard extends StatelessWidget {
             child: GestureDetector(
               onTap: onDismiss,
               behavior: HitTestBehavior.opaque,
-              child: const Icon(Icons.close, size: 18, color: AppColors.text),
+              child: const Icon(Icons.close, size: 18, color: AppColors.black),
             ),
           ),
         ],

@@ -98,14 +98,14 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
         titleSpacing: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: const Icon(Icons.arrow_back, color: AppColors.text),
+          icon: const Icon(Icons.arrow_back, color: AppColors.black),
         ),
         title: const Text(
           'Collections',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: AppColors.black,
           ),
         ),
         shape: const Border(bottom: BorderSide(color: AppColors.border)),
@@ -234,7 +234,7 @@ class _CreateCollectionCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
-                    color: AppColors.text,
+                    color: AppColors.black,
                   ),
                 ),
               ),

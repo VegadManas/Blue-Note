@@ -32,7 +32,11 @@ class TrendsSearchBar extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: AppColors.hint, fontSize: 15),
-          prefixIcon: const Icon(Icons.search, color: AppColors.text, size: 26),
+          prefixIcon: const Icon(
+            Icons.search,
+            color: AppColors.black,
+            size: 26,
+          ),
           suffixIcon: IconButton(
             onPressed: onCameraTap,
             icon: SvgPicture.asset(
@@ -40,7 +44,7 @@ class TrendsSearchBar extends StatelessWidget {
               width: 22,
               height: 22,
               colorFilter: const ColorFilter.mode(
-                AppColors.text,
+                AppColors.black,
                 BlendMode.srcIn,
               ),
             ),

@@ -36,7 +36,7 @@ class CollaboratorSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.text,
+                      color: AppColors.black,
                     ),
                   ),
                   Text(

@@ -75,14 +75,14 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
         centerTitle: true,
         leading: IconButton(
           onPressed: Get.back,
-          icon: const Icon(Icons.close, color: AppColors.text),
+          icon: const Icon(Icons.close, color: AppColors.black),
         ),
         title: const Text(
           'Create collection',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: AppColors.black,
           ),
         ),
         shape: const Border(bottom: BorderSide(color: AppColors.border)),
@@ -125,7 +125,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.text,
+                          color: AppColors.black,
                         ),
                       ),
                     ),
@@ -138,7 +138,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.text,
+                  color: AppColors.black,
                 ),
               ),
               const SizedBox(height: 10),
