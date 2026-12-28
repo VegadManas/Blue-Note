@@ -8,15 +8,9 @@
  real content, so the same widgets serve both cases.
  The page is a CustomScrollView with slivers, so the grids only build the
  squares on screen.
- DEBUG SWITCH: the small round button at the bottom right flips between the
- new user and the established user while the app is running. Delete the
- floatingActionButton block (or set _showDebugSwitch to false) before release.
- All data is static mock data. Later a controller can supply the same lists
- (_highlights, _boards, _posts, _collections, _collected, _drafts) and nothing
- in the widgets changes.
+ DEBUG SWITCH: set _showDebugSwitch to true while testing new vs. established
+ user states; keep false for release.
 */
-import 'dart:ui' show PointerDeviceKind;
-
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/models/suggested_creator.dart';
@@ -41,7 +35,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _showDebugSwitch = true;
+  static const _showDebugSwitch = false;
 
   static const _newUserProfile = ProfileData(
     name: 'Linnea',
@@ -123,13 +117,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       pinCount: 12,
       imagePaths: [
         'assets/images/posts/post_4.jpg',
-
         'assets/images/posts/post_5.jpg',
       ],
     ),
     PinnedBoard(
-      id: '2',
-      title: '35mm & Dusk',
+      id: '3',
+      title: 'Night Walks',
       pinCount: 10,
       imagePaths: [
         'assets/images/posts/post_7.jpg',
@@ -141,7 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   static const _mockPosts = [
     ProfileMedia(id: '1', imagePath: 'assets/images/posts/post_1.jpg'),
-    ProfileMedia(id: '10', imagePath: 'assets/images/posts/post_12.jpg'),
+    ProfileMedia(id: '12', imagePath: 'assets/images/posts/post_12.jpg'),
     ProfileMedia(id: '2', imagePath: 'assets/images/posts/post_2.jpg'),
     ProfileMedia(id: '3', imagePath: 'assets/images/posts/post_3.jpg'),
     ProfileMedia(id: '4', imagePath: 'assets/images/posts/post_4.jpg'),
@@ -172,15 +165,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ];
 
   static const _mockDrafts = [
-    ProfileMedia(id: '2', imagePath: 'assets/images/stories/story_4.png'),
-    ProfileMedia(id: '2', imagePath: 'assets/images/stories/story_5.png'),
-    ProfileMedia(id: '3', imagePath: 'assets/images/stories/story_6.png'),
+    ProfileMedia(id: 'd1', imagePath: 'assets/images/stories/story_4.png'),
+    ProfileMedia(id: 'd2', imagePath: 'assets/images/stories/story_5.png'),
+    ProfileMedia(id: 'd3', imagePath: 'assets/images/stories/story_6.png'),
   ];
 
   bool _isEstablished = true;
   ProfileTab _selectedTab = ProfileTab.posts;
 
-  // Edits are kept in memory only, so a restart brings back the original data.
   ProfileData _established = _establishedProfile;
   ProfileData _newUser = _newUserProfile;
 
@@ -212,7 +204,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   List<ProfileMedia> get _drafts => _isEstablished ? _mockDrafts : const [];
 
   @override
-  @override
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
@@ -224,52 +215,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: const Icon(Icons.swap_horiz),
             )
           : null,
-      // Lets a mouse drag the sideways lists.
-      body: ScrollConfiguration(
-        behavior: const MaterialScrollBehavior().copyWith(
-          dragDevices: PointerDeviceKind.values.toSet(),
-        ),
-        child: LayoutBuilder(
-          builder: (_, constraints) => CustomScrollView(
-            slivers: [
-              // The banner always takes the full width.
-              SliverToBoxAdapter(
-                child: ProfileHeader(
-                  profile: _profile,
-                  onMenuTap: () => Scaffold.of(context).openDrawer(),
-                  onEditProfileTap: _editProfile,
-                ),
+      body: LayoutBuilder(
+        builder: (_, constraints) => CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: ProfileHeader(
+                profile: _profile,
+                onMenuTap: () => Scaffold.of(context).openDrawer(),
+                onEditProfileTap: _editProfile,
               ),
-              // PC: everything below takes 80% of the width.
-              SliverPadding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? constraints.maxWidth * 0.1 : 0,
-                ),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: ProfileHighlightsRow(highlights: _highlights),
-                    ),
-                    SliverToBoxAdapter(
-                      child: PinnedBoardsSection(boards: _boards),
-                    ),
-                    if (_profile.isNewUser)
-                      const SliverToBoxAdapter(
-                        child: PopularSection(creators: _suggested),
-                      ),
-                    SliverToBoxAdapter(
-                      child: ProfileTabs(
-                        selected: _selectedTab,
-                        onSelected: (tab) => setState(() => _selectedTab = tab),
-                      ),
-                    ),
-                    ..._buildTabContent(),
-                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                  ],
-                ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? constraints.maxWidth * 0.1 : 0,
               ),
-            ],
-          ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: ProfileHighlightsRow(highlights: _highlights),
+                  ),
+                  SliverToBoxAdapter(
+                    child: PinnedBoardsSection(boards: _boards),
+                  ),
+                  if (_profile.isNewUser)
+                    const SliverToBoxAdapter(
+                      child: PopularSection(creators: _suggested),
+                    ),
+                  SliverToBoxAdapter(
+                    child: ProfileTabs(
+                      selected: _selectedTab,
+                      onSelected: (tab) => setState(() => _selectedTab = tab),
+                    ),
+                  ),
+                  ..._buildTabContent(),
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

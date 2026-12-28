@@ -7,6 +7,8 @@ import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:bluenote/screens/main_screen/main_screen.dart';
 import 'package:bluenote/screens/message_screen.dart/create_group_screen.dart';
 import 'package:bluenote/screens/notification_screen/notification_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/all_boards_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/create_new_board_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/edit_profile_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/share_profie_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/change_background_screen.dart';
@@ -43,5 +45,8 @@ class AppPages {
       name: AppRoutes.chagneback,
       page: () => const ChangeBackgroundScreen(),
     ),
+
+    GetPage(name: AppRoutes.allboard, page: () => const AllBoardsScreen()),
+    GetPage(name: AppRoutes.createboard, page: () => const CreateBoardScreen()),
   ];
 }

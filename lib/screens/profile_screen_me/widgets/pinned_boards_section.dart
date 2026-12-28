@@ -6,8 +6,11 @@
  change to make the cards wider or narrower, their height follows the width.
 */
 import 'package:bluenote/models/profile_content.dart';
+import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/profile_screen_me/widgets/create_bord_card.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PinnedBoardsSection extends StatelessWidget {
@@ -32,10 +35,10 @@ class PinnedBoardsSection extends StatelessWidget {
   Widget _buildSection(BuildContext context, BoxConstraints constraints) {
     final hasBoards = boards.isNotEmpty;
     // Wide screens: three cards share the row (16 side padding, two 12 gaps).
-    final cardWidth = constraints.maxWidth >= 600
+    final effectiveWidth = constraints.maxWidth >= 600
         ? (constraints.maxWidth - 56) / 3
-        : this.cardWidth;
-    final cardHeight = cardWidth * 96 / 174;
+        : cardWidth;
+    final cardHeight = effectiveWidth * 96 / 174;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -56,7 +59,8 @@ class PinnedBoardsSection extends StatelessWidget {
                   ),
                 ),
                 GestureDetector(
-                  onTap: onAllBoardsTap,
+                  onTap:
+                      onAllBoardsTap ?? () => Get.toNamed(AppRoutes.allboard),
                   child: Text(
                     'All boards',
                     style: TextStyle(
@@ -80,7 +84,7 @@ class PinnedBoardsSection extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, index) => _BoardCard(
                   board: boards[index],
-                  width: cardWidth,
+                  width: effectiveWidth,
                   height: cardHeight,
                   onTap: () => onBoardTap?.call(boards[index]),
                 ),
@@ -89,8 +93,8 @@ class PinnedBoardsSection extends StatelessWidget {
           else
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _CreateBoardCard(
-                width: cardWidth,
+              child: CreateBoardCard(
+                width: effectiveWidth,
                 height: cardHeight,
                 onTap: onCreateTap,
               ),
@@ -116,8 +120,6 @@ class _BoardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final images = board.imagePaths;
-
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
@@ -130,7 +132,7 @@ class _BoardCard extends StatelessWidget {
               child: SizedBox(
                 width: width,
                 height: height,
-                child: _BoardMosaic(images: images),
+                child: _BoardMosaic(images: board.imagePaths),
               ),
             ),
             const SizedBox(height: 8),
@@ -155,72 +157,6 @@ class _BoardCard extends StatelessWidget {
   }
 }
 
-class _CreateBoardCard extends StatelessWidget {
-  const _CreateBoardCard({
-    required this.width,
-    required this.height,
-    this.onTap,
-  });
-
-  final double width;
-  final double height;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final lineX = width * 0.66;
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: width,
-          height: height,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppColors.pin_bords_empty,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: lineX,
-                top: 0,
-                bottom: 0,
-                child: Container(width: 2, color: AppColors.white),
-              ),
-              Positioned(
-                left: lineX,
-                right: 0,
-                top: height * 0.8,
-                child: Container(height: 2, color: AppColors.white),
-              ),
-              Center(
-                child: ShaderMask(
-                  shaderCallback: ((bounds) {
-                    return const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primary2],
-                    ).createShader(bounds);
-                  }),
-                  child: const Text(
-                    'Create Board',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _BoardMosaic extends StatelessWidget {
   const _BoardMosaic({required this.images});
 
@@ -228,29 +164,29 @@ class _BoardMosaic extends StatelessWidget {
 
   static const double _gap = 2;
 
+  Widget _tile(int index) => index < images.length
+      ? SizedBox.expand(child: AppImage(images[index]))
+      : const ColoredBox(color: AppColors.muted);
+
   @override
   Widget build(BuildContext context) {
     if (images.isEmpty) return const ColoredBox(color: AppColors.muted);
-    if (images.length == 1) return SizedBox.expand(child: AppImage(images[0]));
+    if (images.length == 1) return _tile(0);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 2, child: SizedBox.expand(child: AppImage(images[0]))),
+        Expanded(flex: 2, child: _tile(0)),
         const SizedBox(width: _gap),
         Expanded(
           child: images.length == 2
-              ? SizedBox.expand(child: AppImage(images[1]))
+              ? _tile(1)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: SizedBox.expand(child: AppImage(images[1])),
-                    ),
+                    Expanded(child: _tile(1)),
                     const SizedBox(height: _gap),
-                    Expanded(
-                      child: SizedBox.expand(child: AppImage(images[2])),
-                    ),
+                    Expanded(child: _tile(2)),
                   ],
                 ),
         ),

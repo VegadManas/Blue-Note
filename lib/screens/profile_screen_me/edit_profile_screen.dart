@@ -160,7 +160,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
           _section(
-            'assets/icons/edit_profile_screen_icons/location.svg',
+            'assets/icons/edit_profile_screen_icons/loction.svg',
             'Location',
             _field(_location),
           ),
