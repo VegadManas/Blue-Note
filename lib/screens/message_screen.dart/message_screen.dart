@@ -1,12 +1,19 @@
+import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/home_screen/widgets/app_drawer.dart';
 import 'package:bluenote/screens/message_screen.dart/widgests/instance_stack.dart';
 import 'package:bluenote/screens/message_screen.dart/widgests/message_category_tabs.dart';
-import 'package:bluenote/screens/message_screen.dart/widgests/message_header.dart';
+
 import 'package:bluenote/screens/message_screen.dart/widgests/message_list.dart';
 import 'package:bluenote/screens/message_screen.dart/widgests/message_search_bar.dart';
 import 'package:bluenote/models/instance_item.dart';
 import 'package:bluenote/models/message_item.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/app_header.dart' show AppHeader;
 import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:get/get.dart';
 
 class MessageScreen extends StatefulWidget {
   const MessageScreen({super.key});
@@ -153,6 +160,7 @@ class _MessageScreenState extends State<MessageScreen> {
         : screenWidth;
 
     return Scaffold(
+      drawer: const AppDrawer(),
       backgroundColor: AppColors.offWhite,
       body: SafeArea(
         child: Center(
@@ -162,8 +170,34 @@ class _MessageScreenState extends State<MessageScreen> {
               children: [
                 Column(
                   children: [
-                    MessageHeader(
-                      onMenuTap: () => Scaffold.of(context).openDrawer(),
+                    AppHeader(
+                      title: 'Message',
+
+                      leading: Builder(
+                        builder: (context) => IconButton(
+                          onPressed: () {
+                            Scaffold.of(context).openDrawer();
+                          },
+                          icon: SvgPicture.asset(
+                            'assets/icons/header_icon/menu.svg',
+                            width: 14,
+                            height: 14,
+                          ),
+                        ),
+                      ),
+
+                      actions: [
+                        IconButton(
+                          onPressed: () {
+                            Get.toNamed(AppRoutes.creategrp);
+                          },
+                          icon: SvgPicture.asset(
+                            'assets/icons/message_screen_icons/add_ppl.svg',
+                            width: 24,
+                            height: 24,
+                          ),
+                        ),
+                      ],
                     ),
                     const MessageSearchBar(),
                     MessageCategoryTabs(

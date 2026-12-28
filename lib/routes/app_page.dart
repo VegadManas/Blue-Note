@@ -13,7 +13,7 @@ import 'package:bluenote/screens/profile_screen_me/create_collection_screen.dart
 import 'package:bluenote/screens/profile_screen_me/create_new_board_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/edit_profile_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/share_profie_screen.dart';
-import 'package:bluenote/screens/profile_screen_me/widgets/change_background_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/change_background_screen.dart';
 import 'package:get/get.dart';
 
 import '../screens/auth/splash_screen.dart';

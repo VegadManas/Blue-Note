@@ -1,3 +1,4 @@
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,47 +93,52 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        titleSpacing: 0,
-        leading: IconButton(
-          onPressed: Get.back,
-          icon: const Icon(Icons.arrow_back, color: AppColors.black),
-        ),
-        title: const Text(
-          'Collections',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.black,
-          ),
-        ),
-        shape: const Border(bottom: BorderSide(color: AppColors.border)),
-      ),
-      body: isDesktop
-          ? _DesktopBody(
-              search: _search,
-              visible: visible,
-              onCreateTap: _openCreate,
-              onSearchChanged: () => setState(() {}),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.all(24),
-              itemCount: visible.length + 2,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (_, i) {
-                if (i == 0) return _CreateCollectionCard(onTap: _openCreate);
-                if (i == 1) {
-                  return SearchField(
-                    controller: _search,
-                    hint: 'Search collections by name or tag',
-                    onChanged: () => setState(() {}),
-                  );
-                }
-                return CollectionTile(collection: visible[i - 2]);
-              },
+      body: Column(
+        children: [
+          AppHeader(
+            title: 'Collections',
+            height: 56,
+            titleSize: 18,
+            titleColor: AppColors.black,
+            titleWeight: FontWeight.w600,
+            backgroundColor: AppColors.white,
+            leading: IconButton(
+              onPressed: Get.back,
+              icon: const Icon(Icons.arrow_back, color: AppColors.black),
             ),
+            showActions: false,
+            showActionButton: false,
+            padding: EdgeInsets.zero,
+          ),
+          Expanded(
+            child: isDesktop
+                ? _DesktopBody(
+                    search: _search,
+                    visible: visible,
+                    onCreateTap: _openCreate,
+                    onSearchChanged: () => setState(() {}),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(24),
+                    itemCount: visible.length + 2,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) {
+                      if (i == 0) {
+                        return _CreateCollectionCard(onTap: _openCreate);
+                      }
+                      if (i == 1) {
+                        return SearchField(
+                          controller: _search,
+                          hint: 'Search collections by name or tag',
+                          onChanged: () => setState(() {}),
+                        );
+                      }
+                      return CollectionTile(collection: visible[i - 2]);
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -203,6 +209,7 @@ class _DesktopBody extends StatelessWidget {
 
 class _CreateCollectionCard extends StatelessWidget {
   final VoidCallback onTap;
+
   const _CreateCollectionCard({required this.onTap});
 
   @override
@@ -256,6 +263,7 @@ class _DashedBorderPainter extends CustomPainter {
       ..shader = const LinearGradient(
         colors: [AppColors.primary, AppColors.primary2],
       ).createShader(rect);
+
     final path = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(16)));
 

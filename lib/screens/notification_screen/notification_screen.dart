@@ -2,7 +2,9 @@ import 'package:bluenote/models/notification_item.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_card.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_tile.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:bluenote/widgets/category_chips.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:get/get.dart';
@@ -158,45 +160,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
             widthFactor: isWide ? 0.4 : 1,
             child: Column(
               children: [
-                // Notification Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Get.back(),
-                        icon: const Icon(Icons.arrow_back, color: Colors.black),
-                      ),
+                AppHeader(
+                  title: 'Notification',
 
-                      Expanded(
-                        child: Center(
-                          child: ShaderMask(
-                            shaderCallback: (bounds) => const LinearGradient(
-                              colors: [AppColors.primary, AppColors.primary2],
-                            ).createShader(bounds),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 10.0,
-                              ),
-                              child: Text(
-                                'Notification',
-                                style: TextStyle(
-                                  fontSize: isWide ? 28 : 40,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Keeps title centered
-                      const SizedBox(width: 48),
-                    ],
+                  leading: IconButton(
+                    onPressed: () {
+                      Get.back();
+                    },
+                    icon: Icon(Icons.arrow_back),
                   ),
                 ),
 

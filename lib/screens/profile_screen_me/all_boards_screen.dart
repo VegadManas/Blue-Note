@@ -1,11 +1,12 @@
 import 'package:bluenote/screens/profile_screen_me/widgets/create_bord_card.dart';
-import 'package:get/get.dart';
-import 'package:material_ui/material_ui.dart';
-
+import 'package:bluenote/screens/profile_screen_me/widgets/board_card.dart';
 import 'package:bluenote/models/board_item.dart';
 import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/theme/app_colors.dart';
-import 'package:bluenote/screens/profile_screen_me/widgets/board_card.dart';
+import 'package:bluenote/widgets/app_header.dart';
+
+import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _dir = 'assets/images/posts';
 
@@ -72,86 +73,90 @@ class _AllBoardsScreenState extends State<AllBoardsScreen> {
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final query = _search.text.trim().toLowerCase();
+
     final visible = _boards
         .where((b) => b.name.toLowerCase().contains(query))
         .toList();
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        titleSpacing: 0,
-        leading: IconButton(
-          onPressed: Get.back,
-          icon: const Icon(Icons.arrow_back, color: AppColors.black),
-        ),
-        title: const Text(
-          'All boards',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.black,
+      body: Column(
+        children: [
+          AppHeader(
+            title: 'All boards',
+            height: 56,
+            titleSize: 18,
+            titleColor: AppColors.black,
+            titleWeight: FontWeight.w600,
+            backgroundColor: AppColors.white,
+            leading: IconButton(
+              onPressed: Get.back,
+              icon: const Icon(Icons.arrow_back, color: AppColors.black),
+            ),
+            showActions: false,
+            showActionButton: false,
+            padding: EdgeInsets.zero,
           ),
-        ),
-        shape: const Border(bottom: BorderSide(color: AppColors.border)),
-      ),
-      body: _DesktopFrame(
-        enabled: isDesktop,
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.all(isDesktop ? 32 : 24),
-              sliver: SliverList.list(
-                children: [
-                  CreateBoardCard(
-                    width: 174,
-                    height: 96,
-                    onTap: _openCreateBoard,
-                  ),
-                  const SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: isDesktop ? 420 : double.infinity,
-                      ),
-                      child: _BoardSearchField(
-                        controller: _search,
-                        onChanged: () => setState(() {}),
-                      ),
+          Expanded(
+            child: _DesktopFrame(
+              enabled: isDesktop,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.all(isDesktop ? 32 : 24),
+                    sliver: SliverList.list(
+                      children: [
+                        CreateBoardCard(
+                          width: 174,
+                          height: 96,
+                          onTap: _openCreateBoard,
+                        ),
+                        const SizedBox(height: 16),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: isDesktop ? 420 : double.infinity,
+                            ),
+                            child: _BoardSearchField(
+                              controller: _search,
+                              onChanged: () => setState(() {}),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        if (visible.isEmpty)
+                          const Text(
+                            'No boards found',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: AppColors.muted),
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  if (visible.isEmpty)
-                    const Text(
-                      'No boards found',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.muted),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      isDesktop ? 32 : 24,
+                      0,
+                      isDesktop ? 32 : 24,
+                      isDesktop ? 32 : 24,
                     ),
+                    sliver: SliverGrid.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: isDesktop ? 4 : 2,
+                        crossAxisSpacing: isDesktop ? 16 : 12,
+                        mainAxisSpacing: 22,
+                        mainAxisExtent: 144,
+                      ),
+                      itemCount: visible.length,
+                      itemBuilder: (_, i) => BoardCard(board: visible[i]),
+                    ),
+                  ),
                 ],
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                isDesktop ? 32 : 24,
-                0,
-                isDesktop ? 32 : 24,
-                isDesktop ? 32 : 24,
-              ),
-              sliver: SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 4 : 2,
-                  crossAxisSpacing: isDesktop ? 16 : 12,
-                  mainAxisSpacing: 22,
-                  mainAxisExtent: 144,
-                ),
-                itemCount: visible.length,
-                itemBuilder: (_, i) => BoardCard(board: visible[i]),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -166,6 +171,7 @@ class _DesktopFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
+
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -188,6 +194,7 @@ class _BoardSearchField extends StatelessWidget {
       borderRadius: BorderRadius.circular(24),
       borderSide: const BorderSide(color: AppColors.chipBorder),
     );
+
     return TextField(
       controller: controller,
       onChanged: (_) => onChanged(),

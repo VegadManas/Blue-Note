@@ -1,3 +1,4 @@
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,10 +69,12 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
 
   void _create() {
     final name = _name.text.trim();
+
     if (name.isEmpty) {
       Get.snackbar('Board name', 'Please enter a board name');
       return;
     }
+
     // API later: send name and _invited.toList(), then use the server's id.
     Get.back(
       result: Board(
@@ -87,94 +90,96 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: Get.back,
-          icon: const Icon(Icons.close, color: AppColors.black),
-        ),
-        title: const Text(
-          'Create board',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.black,
+      body: Column(
+        children: [
+          AppHeader(
+            title: 'Create board',
+            height: 56,
+            titleSize: 18,
+            titleColor: AppColors.black,
+            titleWeight: FontWeight.w600,
+            backgroundColor: AppColors.white,
+            leading: IconButton(
+              onPressed: Get.back,
+              icon: const Icon(Icons.close, color: AppColors.black),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: PillButton(text: 'Create', onTap: _create, filled: true),
+              ),
+            ],
+            showActionButton: false,
+            padding: EdgeInsets.zero,
           ),
-        ),
-        shape: const Border(bottom: BorderSide(color: AppColors.border)),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: PillButton(text: 'Create', onTap: _create, filled: true),
-          ),
-        ],
-      ),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: isDesktop ? 640 : double.infinity,
-          ),
-          child: ListView(
-            padding: EdgeInsets.all(isDesktop ? 32 : 24),
-            children: [
-              const Text('Board name', style: _heading),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _name,
-                autofocus: false,
-                textInputAction: TextInputAction.done,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: AppColors.white,
-                  enabledBorder: _outline,
-                  focusedBorder: _outline,
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isDesktop ? 640 : double.infinity,
                 ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Ideas for you',
-                style: TextStyle(fontSize: 13, color: AppColors.muted),
-              ),
-              const SizedBox(height: 8),
-              _IdeaChips(ideas: _ideas, onSelected: _selectIdea),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: ListView(
+                  padding: EdgeInsets.all(isDesktop ? 32 : 24),
+                  children: [
+                    const Text('Board name', style: _heading),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _name,
+                      autofocus: false,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: AppColors.white,
+                        enabledBorder: _outline,
+                        focusedBorder: _outline,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Ideas for you',
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 8),
+                    _IdeaChips(ideas: _ideas, onSelected: _selectIdea),
+                    const SizedBox(height: 24),
+                    Row(
                       children: [
-                        Text('Collaborators', style: _heading),
-                        Text(
-                          'Invite friends to save pins together',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Collaborators', style: _heading),
+                              Text(
+                                'Invite friends to save pins together',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ],
                           ),
+                        ),
+                        PillButton(
+                          text: 'Add',
+                          svgAsset: 'assets/icons/add_ppl.svg',
+                          onTap: () {}, // TODO: open the friend picker
                         ),
                       ],
                     ),
-                  ),
-                  PillButton(
-                    text: 'Add',
-                    svgAsset: 'assets/icons/add_ppl.svg',
-                    onTap: () {}, // TODO: open the friend picker
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              for (final friend in _friends)
-                CollaboratorTile(
-                  friend: friend,
-                  isInvited: _invited.contains(friend.id),
-                  onInvite: () => _toggleInvite(friend.id),
+                    const SizedBox(height: 12),
+                    for (final friend in _friends)
+                      CollaboratorTile(
+                        friend: friend,
+                        isInvited: _invited.contains(friend.id),
+                        onInvite: () => _toggleInvite(friend.id),
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

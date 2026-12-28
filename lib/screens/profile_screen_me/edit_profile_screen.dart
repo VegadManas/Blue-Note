@@ -1,5 +1,7 @@
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/theme/app_size.dart';
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -66,7 +68,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _header(),
+            AppHeader(
+              title: 'Edit profile',
+              titleColor: AppColors.black,
+              titleSize: AppSizes.appBarSubtitle,
+              titleWeight: FontWeight.w700,
+              height: 56,
+
+              leading: IconButton(
+                onPressed: () => Get.back(),
+                icon: const Icon(Icons.arrow_back),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Get.back();
+                  },
+                  child: Text(
+                    "Done",
+                    style: TextStyle(
+                      color: AppColors.button,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
@@ -87,53 +116,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: child,
     ),
   );
-
-  Widget _header() {
-    return Container(
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFEAEAEA))),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 64,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Icons.arrow_back, color: Colors.black87),
-              ),
-            ),
-          ),
-          const Expanded(
-            child: Center(
-              child: Text(
-                'Edit profile',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 64,
-            child: TextButton(
-              onPressed: _save,
-              child: const Text(
-                'Done',
-                style: TextStyle(color: _purple, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _form() {
     return Column(

@@ -18,14 +18,20 @@ import 'package:bluenote/models/post_items.dart';
 import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/models/suggested_creator.dart';
 import 'package:bluenote/models/suggested_video.dart';
+import 'package:bluenote/screens/home_screen/widgets/app_drawer.dart';
 import 'package:bluenote/widgets/category_chips.dart';
 import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_card.dart';
 import 'package:bluenote/screens/home_screen/widgets/stories_section.dart';
 import 'package:bluenote/screens/home_screen/widgets/suggest_video_section.dart';
 import 'package:bluenote/theme/app_colors.dart';
-import 'package:bluenote/screens/home_screen/widgets/app_header.dart';
+
+import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bluenote/widgets/app_header.dart';
+
+import '../../routes/app_routes.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -249,6 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const AppDrawer(),
       backgroundColor: AppColors.white,
       body: SafeArea(
         bottom: false,
@@ -259,9 +266,35 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Column(
             children: [
-              // This context is above HomeScreen's Scaffold, so it finds+
-              // MainScreen's Scaffold, which holds the drawer.
-              AppHeader(onMenuTap: () => Scaffold.of(context).openDrawer()),
+              AppHeader(
+                title: 'BlueNote',
+
+                leading: Builder(
+                  builder: (context) => IconButton(
+                    onPressed: () {
+                      Scaffold.of(context).openDrawer();
+                    },
+                    icon: SvgPicture.asset(
+                      'assets/icons/header_icon/menu.svg',
+                      width: 14,
+                      height: 14,
+                    ),
+                  ),
+                ),
+
+                actions: [
+                  IconButton(
+                    onPressed: () {
+                      Get.toNamed(AppRoutes.notification);
+                    },
+                    icon: SvgPicture.asset(
+                      'assets/icons/header_icon/notification.svg',
+                      width: 24,
+                      height: 24,
+                    ),
+                  ),
+                ],
+              ),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(

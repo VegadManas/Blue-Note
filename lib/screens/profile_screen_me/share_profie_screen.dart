@@ -1,5 +1,6 @@
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -30,7 +31,22 @@ class ShareProfileScreen extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            _topBar(),
+            AppHeader(
+              title: '',
+              height: 52,
+              backgroundColor: Colors.white,
+              leading: IconButton(
+                onPressed: () => Get.back(),
+                icon: const Icon(Icons.close, color: _text),
+              ),
+              actions: [
+                IconButton(
+                  onPressed: () {}, // Open scanner later.
+                  icon: const Icon(Icons.qr_code_scanner, color: _purple),
+                ),
+              ],
+              showActionButton: false,
+            ),
             Expanded(
               child: Container(
                 width: double.infinity,
@@ -91,26 +107,6 @@ class ShareProfileScreen extends StatelessWidget {
       child: child,
     ),
   );
-
-  Widget _topBar() {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            onPressed: () => Get.back(),
-            icon: const Icon(Icons.close, color: _text),
-          ),
-          IconButton(
-            onPressed: () {}, // Open the scanner here later.
-            icon: const Icon(Icons.qr_code_scanner, color: _purple),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _qrCard(ProfileData? data) {
     final handle = data == null

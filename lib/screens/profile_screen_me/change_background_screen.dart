@@ -1,3 +1,6 @@
+import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/theme/app_size.dart';
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +45,27 @@ class _ChangeBackgroundScreenState extends State<ChangeBackgroundScreen> {
             constraints: const BoxConstraints(maxWidth: 520),
             child: Column(
               children: [
-                _header(),
+                AppHeader(
+                  title: 'Recents',
+                  titleColor: _text,
+                  titleSize: AppSizes.appBarSubtitle,
+                  titleWeight: FontWeight.w700,
+                  height: 50,
+
+                  leading: IconButton(
+                    onPressed: () => Get.back(),
+                    icon: const Icon(Icons.close, color: _text),
+                  ),
+
+                  titleTrailing: const Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 20,
+                    color: _text,
+                  ),
+
+                  actionText: 'Apply',
+                  onActionTap: () => Get.back(),
+                ),
                 // The whole page below the header scrolls.
                 Expanded(
                   child: CustomScrollView(
@@ -57,67 +80,6 @@ class _ChangeBackgroundScreenState extends State<ChangeBackgroundScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _header() {
-    return Container(
-      height: 50,
-      color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Recents',
-                style: TextStyle(
-                  color: _text,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(width: 4),
-              Icon(Icons.keyboard_arrow_down, size: 20, color: _text),
-            ],
-          ),
-          Row(
-            children: [
-              IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Icons.close, color: _text),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => Get.back(),
-                child: Container(
-                  margin: const EdgeInsets.only(right: 10),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    gradient: const LinearGradient(
-                      colors: [_purple, Color(0xFF00639B)],
-                    ),
-                  ),
-                  child: const Text(
-                    'Apply',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

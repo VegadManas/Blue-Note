@@ -4,6 +4,8 @@ import 'package:bluenote/screens/message_screen.dart/widgests/instance_stack.dar
 import 'package:bluenote/screens/message_screen.dart/widgests/message_list.dart';
 import 'package:bluenote/screens/message_screen.dart/widgests/message_search_bar.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/theme/app_size.dart';
+import 'package:bluenote/widgets/app_header.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +42,20 @@ class CreateGroupScreen extends StatelessWidget {
               children: [
                 Column(
                   children: [
-                    _buildHeader(),
+                    AppHeader(
+                      title: 'New Group Chat',
+                      titleColor: AppColors.black,
+                      titleSize: AppSizes.appBarSubtitle,
+                      titleWeight: FontWeight.w700,
+                      height: 56,
+
+                      leading: IconButton(
+                        onPressed: () => Get.back(),
+                        icon: const Icon(Icons.arrow_back),
+                      ),
+
+                      showActions: false,
+                    ),
                     Expanded(
                       child: ListView(
                         padding: const EdgeInsets.only(bottom: 24),
@@ -77,34 +92,6 @@ class CreateGroupScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 4,
-            child: IconButton(
-              onPressed: () => Get.back(),
-              color: AppColors.black,
-              icon: const Icon(Icons.arrow_back),
-            ),
-          ),
-          const Text(
-            'New Group Chat',
-            style: TextStyle(
-              color: AppColors.black,
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ),
     );
   }
