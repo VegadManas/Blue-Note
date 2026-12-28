@@ -52,6 +52,7 @@ class PillButton extends StatelessWidget {
           border: filled ? null : Border.all(color: AppColors.chipBorder),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             if (leading != null) ...[leading, const SizedBox(width: 6)],

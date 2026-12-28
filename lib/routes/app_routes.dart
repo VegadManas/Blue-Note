@@ -23,4 +23,7 @@ abstract class AppRoutes {
 
   static const allboard = "/allboard";
   static const createboard = '/createboard';
+
+  static const allcollection = '/allcollection';
+  static const createcollection = '/createcollection';
 }

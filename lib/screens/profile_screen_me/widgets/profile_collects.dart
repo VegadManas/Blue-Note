@@ -7,8 +7,10 @@
  The photos and videos below them use ProfileMediaGrid.
 */
 import 'package:bluenote/models/profile_content.dart';
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileSectionTitle extends StatelessWidget {
@@ -75,7 +77,9 @@ class ProfileCollectionsSection extends StatelessWidget {
         ProfileSectionTitle(
           title: 'Collections',
           actionLabel: 'See all',
-          onActionTap: onSeeAllTap,
+          onActionTap: () {
+            Get.toNamed(AppRoutes.allcollection);
+          },
         ),
         SizedBox(
           height: 56,
