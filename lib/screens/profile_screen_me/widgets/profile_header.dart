@@ -7,10 +7,12 @@
  behind the status bar, so it adds the top safe area itself. Everything comes from ProfileData, every button has a callback.
 */
 import 'package:bluenote/models/profile_data.dart';
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -182,7 +184,9 @@ class ProfileHeader extends StatelessWidget {
 
   Widget _buildBackgroundButton() {
     return GestureDetector(
-      onTap: onChangeBackgroundTap,
+      onTap: () {
+        Get.toNamed(AppRoutes.chagneback);
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
@@ -200,7 +204,9 @@ class ProfileHeader extends StatelessWidget {
 
   Widget _buildShareButton() {
     return IconButton(
-      onPressed: onShareTap,
+      onPressed: () {
+        Get.toNamed(AppRoutes.shareprofile);
+      },
       icon: SvgPicture.asset(
         _shareIcon,
         width: 24,

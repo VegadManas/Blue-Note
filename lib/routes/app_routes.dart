@@ -16,4 +16,8 @@ abstract class AppRoutes {
   static const notification = "/notification";
 
   static const creategrp = '/creategrp';
+
+  static const editprofile = '/editprofile';
+  static const shareprofile = '/shareprofile';
+  static const chagneback = '/chagneback';
 }

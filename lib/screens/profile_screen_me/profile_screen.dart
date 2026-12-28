@@ -20,6 +20,7 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/models/suggested_creator.dart';
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/pinned_boards_section.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_collects.dart';
@@ -29,9 +30,8 @@ import 'package:bluenote/screens/profile_screen_me/widgets/profile_highlights.da
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_media_grid.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_tabs.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'dart:ui' show PointerDeviceKind;
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -56,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   );
 
   static const _establishedProfile = ProfileData(
-    name: 'Linaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaanea',
+    name: 'Manas Vegad',
     userId: '9482014',
     location: 'Tokyo',
     bio: 'Visual notes, quiet matcha mornings, and 35mm film walks around Shibuya.',
@@ -180,8 +180,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isEstablished = true;
   ProfileTab _selectedTab = ProfileTab.posts;
 
-  ProfileData get _profile =>
-      _isEstablished ? _establishedProfile : _newUserProfile;
+  // Edits are kept in memory only, so a restart brings back the original data.
+  ProfileData _established = _establishedProfile;
+  ProfileData _newUser = _newUserProfile;
+
+  ProfileData get _profile => _isEstablished ? _established : _newUser;
+
+  Future<void> _editProfile() async {
+    final result = await Get.toNamed(
+      AppRoutes.editprofile,
+      arguments: _profile,
+    );
+    if (!mounted || result is! ProfileData) return;
+
+    setState(() {
+      if (_isEstablished) {
+        _established = result;
+      } else {
+        _newUser = result;
+      }
+    });
+  }
+
   List<ProfileHighlight> get _highlights =>
       _isEstablished ? _mockHighlights : const [];
   List<PinnedBoard> get _boards => _isEstablished ? _mockBoards : const [];
@@ -217,6 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ProfileHeader(
                   profile: _profile,
                   onMenuTap: () => Scaffold.of(context).openDrawer(),
+                  onEditProfileTap: _editProfile,
                 ),
               ),
               // PC: everything below takes 80% of the width.

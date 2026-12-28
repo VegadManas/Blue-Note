@@ -7,6 +7,9 @@ import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:bluenote/screens/main_screen/main_screen.dart';
 import 'package:bluenote/screens/message_screen.dart/create_group_screen.dart';
 import 'package:bluenote/screens/notification_screen/notification_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/edit_profile_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/share_profie_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/widgets/change_background_screen.dart';
 import 'package:get/get.dart';
 
 import '../screens/auth/splash_screen.dart';
@@ -31,5 +34,14 @@ class AppPages {
       page: () => const NotificationScreen(),
     ),
     GetPage(name: AppRoutes.creategrp, page: () => const CreateGroupScreen()),
+    GetPage(name: AppRoutes.editprofile, page: () => const EditProfileScreen()),
+    GetPage(
+      name: AppRoutes.shareprofile,
+      page: () => const ShareProfileScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.chagneback,
+      page: () => const ChangeBackgroundScreen(),
+    ),
   ];
 }
