@@ -9,8 +9,7 @@ import 'package:bluenote/screens/message_screen.dart/create_group_screen.dart';
 import 'package:bluenote/screens/notification_screen/notification_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/all_boards_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/all_collection_screen.dart';
-import 'package:bluenote/screens/profile_screen_me/create_collection_screen.dart'
-    hide AllCollectionsScreen;
+import 'package:bluenote/screens/profile_screen_me/create_collection_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/create_new_board_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/edit_profile_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/share_profie_screen.dart';
