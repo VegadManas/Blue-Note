@@ -4,8 +4,10 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bluenote/models/collection.dart';
+import 'package:bluenote/models/collection_media.dart';
 import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/collection_gradient.dart';
+import 'package:bluenote/screens/profile_screen_me/widgets/collection_media_dump.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/collection_tile.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/search_field.dart';
 import 'package:bluenote/theme/app_colors.dart';
@@ -29,6 +31,9 @@ Collection _mock(
   isPinned: isPinned,
   isLocked: isLocked,
 );
+
+CollectionMedia _mockMedia(String id, String file, CollectionMediaType type) =>
+    CollectionMedia(id: id, imagePath: '$_dir/$file.jpg', type: type);
 
 class AllCollectionsScreen extends StatefulWidget {
   const AllCollectionsScreen({super.key});
@@ -74,6 +79,23 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
     _mock('6', '35mm Frames', 4, {'film notes': 3}, const Duration(days: 14)),
   ];
 
+  // Mock saved media.
+  // Later this will hold what the user saved with the star.
+  final _media = <CollectionMedia>[
+    _mockMedia('s1', 'post_17', CollectionMediaType.screenshot),
+    _mockMedia('s2', 'post_18', CollectionMediaType.screenshot),
+    _mockMedia('s3', 'post_19', CollectionMediaType.screenshot),
+    _mockMedia('s4', 'post_20', CollectionMediaType.screenshot),
+    _mockMedia('v1', 'video1', CollectionMediaType.video),
+    _mockMedia('v2', 'video2', CollectionMediaType.video),
+    _mockMedia('v3', 'video3', CollectionMediaType.video),
+    _mockMedia('v4', 'video4', CollectionMediaType.video),
+    _mockMedia('p1', 'post_1', CollectionMediaType.photo),
+    _mockMedia('p2', 'post_3', CollectionMediaType.photo),
+    _mockMedia('p3', 'post_5', CollectionMediaType.photo),
+    _mockMedia('p4', 'post_12', CollectionMediaType.photo),
+  ];
+
   @override
   void dispose() {
     _search.dispose();
@@ -111,31 +133,56 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
               showActionButton: false,
               padding: EdgeInsets.zero,
             ),
+
             Expanded(
               child: isDesktop
                   ? _DesktopBody(
                       search: _search,
                       visible: visible,
+                      media: _media,
                       onCreateTap: _openCreate,
                       onSearchChanged: () => setState(() {}),
                     )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(24),
-                      itemCount: visible.length + 2,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (_, i) {
-                        if (i == 0) {
-                          return _CreateCollectionCard(onTap: _openCreate);
-                        }
-                        if (i == 1) {
-                          return SearchField(
+                  : Column(
+                      children: [
+                        // Create collection card.
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                          child: _CreateCollectionCard(onTap: _openCreate),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // Search field.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: SearchField(
                             controller: _search,
                             hint: 'Search collections by name or tag',
                             onChanged: () => setState(() {}),
-                          );
-                        }
-                        return CollectionTile(collection: visible[i - 2]);
-                      },
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // All collection tiles.
+                        // Only three approximately visible at once.
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.30,
+                          child: ListView.separated(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            itemCount: visible.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (_, index) {
+                              return CollectionTile(collection: visible[index]);
+                            },
+                          ),
+                        ),
+
+                        // Media dump takes remaining space.
+                        Expanded(child: CollectionMediaDump(items: _media)),
+                      ],
                     ),
             ),
           ],
@@ -148,12 +195,14 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
 class _DesktopBody extends StatelessWidget {
   final TextEditingController search;
   final List<Collection> visible;
+  final List<CollectionMedia> media;
   final VoidCallback onCreateTap;
   final VoidCallback onSearchChanged;
 
   const _DesktopBody({
     required this.search,
     required this.visible,
+    required this.media,
     required this.onCreateTap,
     required this.onSearchChanged,
   });
@@ -189,14 +238,14 @@ class _DesktopBody extends StatelessWidget {
                 ],
               ),
             ),
+
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
+              padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
               sliver: SliverGrid.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 12,
-                  // 86 for normal text, taller for large text.
                   mainAxisExtent:
                       86 +
                       (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(
@@ -207,6 +256,13 @@ class _DesktopBody extends StatelessWidget {
                 ),
                 itemCount: visible.length,
                 itemBuilder: (_, i) => CollectionTile(collection: visible[i]),
+              ),
+            ),
+
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
+              sliver: SliverToBoxAdapter(
+                child: CollectionMediaDump(items: media),
               ),
             ),
           ],
