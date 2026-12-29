@@ -44,6 +44,8 @@ class FollowButton extends StatelessWidget {
                   shaderCallback: (bounds) => gradient.createShader(bounds),
                   child: Text(
                     'Following',
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: fontSize,
@@ -63,6 +65,8 @@ class FollowButton extends StatelessWidget {
               ),
               child: Text(
                 'Follow',
+                textScaler: MediaQuery.textScalerOf(context)
+                    .clamp(maxScaleFactor: 1.3),
                 style: TextStyle(
                   color: AppColors.white,
                   fontSize: fontSize,

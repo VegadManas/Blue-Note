@@ -192,11 +192,18 @@ class _DesktopBody extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 12,
-                  mainAxisExtent: 86,
+                  // 86 for normal text, taller for large text.
+                  mainAxisExtent:
+                      86 +
+                      (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(
+                            0.0,
+                            16.0,
+                          ) *
+                          4,
                 ),
                 itemCount: visible.length,
                 itemBuilder: (_, i) => CollectionTile(collection: visible[i]),

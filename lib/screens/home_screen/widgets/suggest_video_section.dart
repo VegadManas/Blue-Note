@@ -60,12 +60,16 @@ class SuggestedVideosSection extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppColors.black,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        title,
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.3),
+                        style: const TextStyle(
+                          color: AppColors.black,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     SectionMenuButton(onHideAll: onHideAll),
@@ -158,6 +162,8 @@ class _VideoCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             '@${video.authorName}',
+                            textScaler: MediaQuery.textScalerOf(context)
+                                .clamp(maxScaleFactor: 1.3),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -180,6 +186,8 @@ class _VideoCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.3),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

@@ -21,7 +21,7 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    _timer = Timer(const Duration(seconds: 5), () {
+    _timer = Timer(const Duration(seconds: 2), () {
       if (mounted) {
         Get.offNamed(AppRoutes.login);
       }
@@ -72,6 +72,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
               const Text(
                 'BlueNote',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 30,
@@ -82,14 +83,18 @@ class _SplashScreenState extends State<SplashScreen> {
               const Spacer(),
 
               const Padding(
-                padding: EdgeInsets.only(bottom: 35),
-                child: Text(
-                  'DISCOVER • CREATE • CONNECT',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w500,
+                padding: EdgeInsets.only(left: 16, right: 16, bottom: 35),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'DISCOVER • CREATE • CONNECT',
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),

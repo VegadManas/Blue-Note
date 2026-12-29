@@ -38,6 +38,14 @@ class ProfileTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Text here follows the phone setting, up to 1.3x.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Builder(builder: _buildTabs),
+    );
+  }
+
+  Widget _buildTabs(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,

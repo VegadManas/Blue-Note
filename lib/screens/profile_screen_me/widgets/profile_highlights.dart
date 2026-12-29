@@ -26,10 +26,21 @@ class ProfileHighlightsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Text here follows the phone setting, up to 1.3x.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Builder(builder: _buildRow),
+    );
+  }
+
+  Widget _buildRow(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    // 0 for small and default text.
+    final extraHeight =
+        (MediaQuery.textScalerOf(context).scale(12) - 12).clamp(0.0, 8.0) * 1.5;
 
     return SizedBox(
-      height: isDesktop ? 136 : 92,
+      height: (isDesktop ? 136 : 92) + extraHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

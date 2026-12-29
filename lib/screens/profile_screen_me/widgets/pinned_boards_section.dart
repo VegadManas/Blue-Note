@@ -30,7 +30,13 @@ class PinnedBoardsSection extends StatelessWidget {
   final ValueChanged<PinnedBoard>? onBoardTap;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: _buildSection);
+  Widget build(BuildContext context) {
+    // Text here follows the phone setting, up to 1.3x.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: LayoutBuilder(builder: _buildSection),
+    );
+  }
 
   Widget _buildSection(BuildContext context, BoxConstraints constraints) {
     final hasBoards = boards.isNotEmpty;
@@ -39,6 +45,9 @@ class PinnedBoardsSection extends StatelessWidget {
         ? (constraints.maxWidth - 56) / 3
         : cardWidth;
     final cardHeight = effectiveWidth * 96 / 174;
+    // 0 for small and default text.
+    final extraHeight =
+        (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 8.0) * 3;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -76,7 +85,7 @@ class PinnedBoardsSection extends StatelessWidget {
           const SizedBox(height: 12),
           if (hasBoards)
             SizedBox(
-              height: cardHeight + 52,
+              height: cardHeight + 52 + extraHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),

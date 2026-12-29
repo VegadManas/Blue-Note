@@ -149,17 +149,23 @@ class _ChangeBackgroundScreenState extends State<ChangeBackgroundScreen> {
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Device Gallery',
-            style: TextStyle(
-              color: _text,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              'Device Gallery',
+              style: TextStyle(
+                color: _text,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          Text(
-            'Tap to set cover',
-            style: TextStyle(color: Colors.black54, fontSize: 12),
+          SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              'Tap to set cover',
+              textAlign: TextAlign.end,
+              style: TextStyle(color: Colors.black54, fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -178,16 +184,22 @@ class _ChangeBackgroundScreenState extends State<ChangeBackgroundScreen> {
   Widget _takePicture() {
     return InkWell(
       onTap: () {}, // Open the camera here later.
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircleAvatar(
+          const CircleAvatar(
             radius: 22,
             backgroundColor: Colors.white,
             child: Icon(Icons.photo_camera_outlined, color: _text),
           ),
-          SizedBox(height: 6),
-          Text('Take Picture', style: TextStyle(color: _text, fontSize: 12)),
+          const SizedBox(height: 6),
+          Text(
+            'Take Picture',
+            textAlign: TextAlign.center,
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(maxScaleFactor: 1.3),
+            style: const TextStyle(color: _text, fontSize: 12),
+          ),
         ],
       ),
     );

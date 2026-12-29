@@ -165,8 +165,9 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
                         onInvite: (friend) => _toggleInvite(friend.id),
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        height: 44,
+                      ConstrainedBox(
+                        // At least 44 tall, and taller for large text.
+                        constraints: const BoxConstraints(minHeight: 44),
                         child: PillButton(
                           text: 'Create',
                           onTap: _create,

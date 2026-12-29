@@ -178,7 +178,11 @@ class ShareProfileScreen extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 24),
               const SizedBox(height: 4),
-              Text(label, style: const TextStyle(color: _text, fontSize: 12)),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: _text, fontSize: 12),
+              ),
             ],
           ),
         ),

@@ -50,12 +50,19 @@ class CreateBoardCard extends StatelessWidget {
                       colors: [AppColors.primary, AppColors.primary2],
                     ).createShader(bounds);
                   }),
-                  child: const Text(
-                    'Create Board',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                  // Shrinks only if the words are wider than the card.
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Create Board',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ),

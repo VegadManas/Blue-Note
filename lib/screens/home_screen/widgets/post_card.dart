@@ -369,83 +369,106 @@ class _PostCardState extends State<PostCard>
   Widget _buildActions(PostItem post) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-      child: Row(
-        children: [
-          // Like
-          _ActionIcon(
-            path: _isLiked ? PostIcons.heartFilled : PostIcons.heartOutline,
-            onTap: _toggleLike,
-          ),
+      // Counts follow the phone font size, up to 1.3x.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Row(
+          children: [
+            // Takes the free space, and shrinks only if the row is too wide.
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  children: [
+                    // Like
+                    _ActionIcon(
+                      path: _isLiked
+                          ? PostIcons.heartFilled
+                          : PostIcons.heartOutline,
+                      onTap: _toggleLike,
+                    ),
 
-          const SizedBox(width: 6),
+                    const SizedBox(width: 6),
 
-          Text(
-            _formatCount(_likeCount),
-            style: TextStyle(
-              color: _isLiked ? AppColors.likePink : AppColors.black,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+                    Text(
+                      _formatCount(_likeCount),
+                      style: TextStyle(
+                        color: _isLiked ? AppColors.likePink : AppColors.black,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
 
-          const SizedBox(width: 16),
+                    const SizedBox(width: 16),
 
-          // Comment
-          _ActionIcon(path: PostIcons.comment, onTap: widget.onCommentTap),
+                    // Comment
+                    _ActionIcon(
+                      path: PostIcons.comment,
+                      onTap: widget.onCommentTap,
+                    ),
 
-          const SizedBox(width: 6),
+                    const SizedBox(width: 6),
 
-          _CountText(_formatCount(post.commentCount)),
+                    _CountText(_formatCount(post.commentCount)),
 
-          const SizedBox(width: 16),
+                    const SizedBox(width: 16),
 
-          // Repost / Reposted
-          _ActionIcon(
-            path: _isReposted ? PostIcons.reposted : PostIcons.repost,
-            onTap: _toggleRepost,
-          ),
+                    // Repost / Reposted
+                    _ActionIcon(
+                      path: _isReposted ? PostIcons.reposted : PostIcons.repost,
+                      onTap: _toggleRepost,
+                    ),
 
-          const SizedBox(width: 6),
+                    const SizedBox(width: 6),
 
-          _CountText(_formatCount(_repostCount)),
+                    _CountText(_formatCount(_repostCount)),
 
-          const SizedBox(width: 16),
+                    const SizedBox(width: 16),
 
-          // Share
-          _ActionIcon(path: PostIcons.share, onTap: widget.onShareTap),
+                    // Share
+                    _ActionIcon(
+                      path: PostIcons.share,
+                      onTap: widget.onShareTap,
+                    ),
 
-          const SizedBox(width: 6),
+                    const SizedBox(width: 6),
 
-          _CountText(_formatCount(post.shareCount)),
-
-          const Spacer(),
-
-          // Favorite, with stars floating down (add) or up (remove)
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _ActionIcon(
-                path: (_isFavorite && !_isStarDropping)
-                    ? PostIcons.starFilled
-                    : PostIcons.starOutline,
-                onTap: _toggleFavorite,
+                    _CountText(_formatCount(post.shareCount)),
+                  ],
+                ),
               ),
-              if (_starBurst > 0)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: _FloatingStars(
-                      key: ValueKey(_starBurst),
-                      isAdding: _isFavorite,
-                      onComplete: () {
-                        if (!mounted) return;
-                        setState(() => _isStarDropping = false);
-                      },
+            ),
+
+            const SizedBox(width: 8),
+
+            // Favorite, with stars floating down (add) or up (remove)
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _ActionIcon(
+                  path: (_isFavorite && !_isStarDropping)
+                      ? PostIcons.starFilled
+                      : PostIcons.starOutline,
+                  onTap: _toggleFavorite,
+                ),
+                if (_starBurst > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: _FloatingStars(
+                        key: ValueKey(_starBurst),
+                        isAdding: _isFavorite,
+                        onComplete: () {
+                          if (!mounted) return;
+                          setState(() => _isStarDropping = false);
+                        },
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

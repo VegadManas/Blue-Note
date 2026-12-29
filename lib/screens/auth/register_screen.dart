@@ -22,8 +22,6 @@ class RegisterScreen extends StatelessWidget {
         systemNavigationBarContrastEnforced: false,
       ),
       child: Scaffold(
-        // Keeps the layout from shrinking when the keyboard opens.
-        resizeToAvoidBottomInset: false,
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -37,15 +35,9 @@ class RegisterScreen extends StatelessWidget {
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(context).bottom,
-                ),
-                child: SizedBox(
-                  width: constraints.maxWidth,
-                  height: constraints.maxHeight,
-                  // Shrinks the whole page only if it is too tall.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Align(
                     alignment: Alignment.topCenter,
                     child: SizedBox(
                       width: constraints.maxWidth.clamp(0.0, 440.0),

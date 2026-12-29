@@ -6,11 +6,18 @@ import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/theme/app_colors.dart';
 
 /// Shared page for the password reset screens: back arrow, logo,
-/// white card and "Back to log in". It fits the screen height.
+/// white card and "Back to log in". It fills the screen, and scrolls if needed.
 class AuthLayout extends StatelessWidget {
-  const AuthLayout({super.key, required this.children});
+  const AuthLayout({
+    super.key,
+    required this.children,
+    this.cardPadding = const EdgeInsets.all(24),
+  });
 
   final List<Widget> children;
+
+  /// Space inside the white card.
+  final EdgeInsetsGeometry cardPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +32,6 @@ class AuthLayout extends StatelessWidget {
         systemNavigationBarContrastEnforced: false,
       ),
       child: Scaffold(
-        resizeToAvoidBottomInset: false,
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -42,23 +48,15 @@ class AuthLayout extends StatelessWidget {
                 final width = constraints.maxWidth.clamp(0.0, 440.0);
 
                 return SingleChildScrollView(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: SizedBox(
-                    width: constraints.maxWidth,
-                    height: constraints.maxHeight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: width,
-                          maxWidth: width,
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(child: _page()),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: width,
+                        maxWidth: width,
+                        minHeight: constraints.maxHeight,
                       ),
+                      child: IntrinsicHeight(child: _page()),
                     ),
                   ),
                 );
@@ -105,7 +103,7 @@ class AuthLayout extends StatelessWidget {
 
   Widget _card() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: cardPadding,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(24),

@@ -204,47 +204,54 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Drawer(
-      width: MediaQuery.sizeOf(context).width >= 600
-          ? 360
-          : MediaQuery.sizeOf(context).width * 0.84,
-      backgroundColor: AppColors.offWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            _buildSearch(),
-            const Divider(height: 1, color: AppColors.border),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                children: [
-                  _buildAccountsCenter(),
-                  for (final section in _sections)
-                    DrawerMenuGroup(title: section.title, items: section.items),
-                  const SizedBox(height: 20),
-                  DrawerMenuGroup(
-                    items: [
-                      const DrawerMenuItem(
-                        title: 'Switch accounts',
-                        iconPath: '',
-                        style: DrawerItemStyle.accent,
+    // Text in the drawer follows the phone setting, up to 1.3x.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Drawer(
+        width: MediaQuery.sizeOf(context).width >= 600
+            ? 360
+            : MediaQuery.sizeOf(context).width * 0.84,
+        backgroundColor: AppColors.offWhite,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(context),
+              _buildSearch(),
+              const Divider(height: 1, color: AppColors.border),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  children: [
+                    _buildAccountsCenter(),
+                    for (final section in _sections)
+                      DrawerMenuGroup(
+                        title: section.title,
+                        items: section.items,
                       ),
-                      DrawerMenuItem(
-                        title: 'Log out',
-                        iconPath: '',
-                        style: DrawerItemStyle.danger,
-                        onTap: () => Get.offAllNamed(AppRoutes.login),
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    DrawerMenuGroup(
+                      items: [
+                        const DrawerMenuItem(
+                          title: 'Switch accounts',
+                          iconPath: '',
+                          style: DrawerItemStyle.accent,
+                        ),
+                        DrawerMenuItem(
+                          title: 'Log out',
+                          iconPath: '',
+                          style: DrawerItemStyle.danger,
+                          onTap: () => Get.offAllNamed(AppRoutes.login),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

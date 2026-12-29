@@ -80,6 +80,8 @@ class ProfileEmptyState extends StatelessWidget {
                   ),
                   child: Text(
                     buttonLabel!,
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3),
                     style: const TextStyle(
                       color: AppColors.white,
                       fontSize: 16,

@@ -53,6 +53,14 @@ class MessageCategoryTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Labels grow up to 1.3x, which still fits the tile height.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Builder(builder: _buildTabs),
+    );
+  }
+
+  Widget _buildTabs(BuildContext context) {
     return SizedBox(
       height: tileHeight,
       child: ListView.separated(

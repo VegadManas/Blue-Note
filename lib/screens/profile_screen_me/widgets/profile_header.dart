@@ -56,6 +56,14 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Text here follows the phone setting, up to 1.3x.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Builder(builder: _buildContent),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
     return Stack(
@@ -362,9 +370,17 @@ class ProfileHeader extends StatelessWidget {
   // Statistics no longer shrink to fit beside the Edit Profile button.
   Widget _buildStatsRow() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [_buildStats(), if (isOwnProfile) _buildEditButton()],
+      children: [
+        // Counts shrink only if they cannot fit beside the button.
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: _buildStats(),
+          ),
+        ),
+        if (isOwnProfile) ...[const SizedBox(width: 8), _buildEditButton()],
+      ],
     );
   }
 

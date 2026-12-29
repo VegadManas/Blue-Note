@@ -16,20 +16,24 @@ class CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.white,
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SizedBox(
-        height: 34,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: categories.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, index) => _CategoryChip(
-            label: categories[index],
-            isSelected: index == selectedIndex,
-            onTap: () => onSelected(index),
+    // Up to 1.3x, the label still fits in the 34 px chip.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        color: AppColors.white,
+        padding: const EdgeInsets.only(bottom: 12),
+        child: SizedBox(
+          height: 34,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: categories.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => _CategoryChip(
+              label: categories[index],
+              isSelected: index == selectedIndex,
+              onTap: () => onSelected(index),
+            ),
           ),
         ),
       ),

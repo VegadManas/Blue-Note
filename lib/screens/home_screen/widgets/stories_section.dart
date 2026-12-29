@@ -35,8 +35,15 @@ class StoriesSection extends StatelessWidget {
                 _horizontalPadding * 2 -
                 _spacing * (visibleCount - 1)) /
             visibleCount;
+        // Stays 18 for small and default text, grows for bigger text.
+        final labelHeight =
+            (MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3)
+                        .scale(12) *
+                    1.5)
+                .clamp(_labelHeight, double.infinity);
         final sectionHeight =
-            bubbleSize + _labelGap + _labelHeight + _verticalPadding * 2;
+            bubbleSize + _labelGap + labelHeight + _verticalPadding * 2;
 
         return Container(
           color: AppColors.offWhite,
@@ -132,14 +139,19 @@ class _StoryBubble extends StatelessWidget {
               ],
             ),
             const SizedBox(height: StoriesSection._labelGap),
-            Text(
-              story.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.black,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+            // Shrinks the name only if it is wider than the bubble.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                story.label,
+                maxLines: 1,
+                textScaler: MediaQuery.textScalerOf(context)
+                    .clamp(maxScaleFactor: 1.3),
+                style: const TextStyle(
+                  color: AppColors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],

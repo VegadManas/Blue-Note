@@ -89,6 +89,7 @@ class _MenuRow extends StatelessWidget {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: item.onTap,
@@ -101,7 +102,7 @@ class _MenuRow extends StatelessWidget {
             Expanded(
               child: Text(
                 item.title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: _textColor,

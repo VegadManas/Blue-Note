@@ -129,8 +129,12 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   Widget _buildBox(String? digit) {
+    // Stays 56 for normal text, and grows only for large text.
+    final scaledDigit = MediaQuery.textScalerOf(context).scale(24);
+    final boxHeight = (scaledDigit * 1.5).clamp(56.0, double.infinity);
+
     return Container(
-      height: 56,
+      height: boxHeight,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.offWhite,
@@ -139,12 +143,16 @@ class _OtpScreenState extends State<OtpScreen> {
           color: digit == null ? AppColors.border : AppColors.button,
         ),
       ),
-      child: Text(
-        digit ?? '•',
-        style: TextStyle(
-          color: digit == null ? AppColors.hint : AppColors.black,
-          fontSize: digit == null ? 16 : 24,
-          fontWeight: FontWeight.bold,
+      // Shrinks the digit only if it is wider than its box.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          digit ?? '•',
+          style: TextStyle(
+            color: digit == null ? AppColors.hint : AppColors.black,
+            fontSize: digit == null ? 16 : 24,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

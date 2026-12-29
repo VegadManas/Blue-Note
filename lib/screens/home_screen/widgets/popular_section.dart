@@ -37,64 +37,75 @@ class PopularSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        color: AppColors.offWhite,
-        border: Border.symmetric(
-          horizontal: BorderSide(color: AppColors.chipBackground, width: 2),
+    // Text in this block follows the phone setting, up to 1.3x.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    // 0 for small and default text. The card grows only for bigger text.
+    final extraHeight = (scaler.scale(14) - 14).clamp(0.0, 14.0) * 3;
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: const BoxDecoration(
+          color: AppColors.offWhite,
+          border: Border.symmetric(
+            horizontal: BorderSide(color: AppColors.chipBackground, width: 2),
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: onSeeAllTap,
-                  child: const Text(
-                    'See all',
-                    style: TextStyle(
-                      color: AppColors.button,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  // Wraps to a second line instead of overflowing.
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                SectionMenuButton(onHideAll: onHideAll),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: _cardHeight,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: creators.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, index) => _CreatorCard(
-                creator: creators[index],
-                width: cardWidth,
-                onFollowTap: () => onFollowTap?.call(creators[index]),
-                onDismiss: () => onDismiss?.call(creators[index]),
-                onProfileTap: () => onProfileTap?.call(creators[index]),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: onSeeAllTap,
+                    child: const Text(
+                      'See all',
+                      style: TextStyle(
+                        color: AppColors.button,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  SectionMenuButton(onHideAll: onHideAll),
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            SizedBox(
+              height: _cardHeight + extraHeight,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: creators.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) => _CreatorCard(
+                  creator: creators[index],
+                  width: cardWidth,
+                  onFollowTap: () => onFollowTap?.call(creators[index]),
+                  onDismiss: () => onDismiss?.call(creators[index]),
+                  onProfileTap: () => onProfileTap?.call(creators[index]),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
