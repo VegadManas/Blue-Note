@@ -4,12 +4,15 @@
  followRequest -> "<name> Follow Request" with an "Accept" button
  follow        -> "<name> started following you" with a "Follow Back" button
  The subtitle is "<timeAgo> · <detail>" (detail is mutuals or a city).
+ Tapping the tile opens that user's profile.
  All sizes are multiplied by NotificationScale (see notification_card.dart).
 */
 import 'package:bluenote/models/notification_item.dart';
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_card.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FollowNotificationTile extends StatelessWidget {
@@ -26,6 +29,10 @@ class FollowNotificationTile extends StatelessWidget {
 
   bool get _isRequest => item.type == NotificationType.followRequest;
 
+  void _openProfile() {
+    Get.toNamed(AppRoutes.otherProfileScreen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = NotificationScale.of(context);
@@ -37,7 +44,7 @@ class FollowNotificationTile extends StatelessWidget {
         : '${item.timeAgo} \u00B7 ${item.detail}';
 
     return NotificationCard(
-      onTap: onTap,
+      onTap: onTap ?? _openProfile,
       child: Row(
         children: [
           SizedBox(
@@ -71,9 +78,13 @@ class FollowNotificationTile extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8 * s),
-          NotificationActionButton(
-            label: _isRequest ? 'Accept' : 'Follow Back',
-            onTap: onActionTap,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {}, // Absorb the tap without performing any action.
+            child: NotificationActionButton(
+              label: _isRequest ? 'Accept' : 'Follow Back',
+              onTap: null,
+            ),
           ),
         ],
       ),

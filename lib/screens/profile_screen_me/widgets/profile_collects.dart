@@ -8,6 +8,7 @@
 */
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/profile_screen_me/widgets/collection_gradient.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:get/get.dart';
@@ -111,33 +112,42 @@ class _CollectionCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
+        // The outer box draws the 1 px gradient border.
+        padding: const EdgeInsets.all(1),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          gradient: const LinearGradient(
+            colors: [AppColors.primary, AppColors.primary2],
+          ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.black),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(9),
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: AppImage(item.imagePath),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
+          decoration: BoxDecoration(
+            gradient: collectionGradient(),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: AppImage(item.imagePath),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              item.title,
-              style: const TextStyle(
-                color: AppColors.black,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+              const SizedBox(width: 10),
+              Text(
+                item.title,
+                style: const TextStyle(
+                  color: AppColors.black,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

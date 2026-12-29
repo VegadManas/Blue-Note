@@ -601,29 +601,54 @@ class _HeartBurst extends StatelessWidget {
 
   final bool isRemoving;
 
+  // Start point (bottom-left of center) and tilt
+  static const _startOffset = Offset(-140, 180);
+  static const _tilt = 0.6; // radians, about 35°
+
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 700),
+      duration: Duration(milliseconds: isRemoving ? 600 : 900),
       builder: (context, t, child) {
-        final opacity = isRemoving
-            ? 1 - t
-            : t < 0.7
-            ? 1.0
-            : ((1 - t) / 0.3).clamp(0.0, 1.0);
+        final Offset offset;
+        final double angle;
+        final double scale;
+        final double opacity;
 
-        final scale = isRemoving
-            ? 1 - (t * 0.7)
-            : Curves.easeOutBack.transform((t * 2.5).clamp(0.0, 1.0));
+        if (isRemoving) {
+          // Small lift first, then drops to bottom-left
+          final p = Curves.easeInBack.transform(t);
 
-        final offsetY = isRemoving ? -120 * t : 0.0;
+          offset = _startOffset * p;
+          angle = _tilt * p;
+          scale = 1 - (0.7 * p);
+          opacity = ((1 - t) / 0.4).clamp(0.0, 1.0);
+        } else {
+          // 0.0 - 0.5: fly in
+          final fly = (t / 0.5).clamp(0.0, 1.0);
+          // 0.5 - 0.75: heartbeat
+          final beat = ((t - 0.5) / 0.25).clamp(0.0, 1.0);
+
+          final x = Curves.easeOutCubic.transform(fly);
+          final y = Curves.easeOutBack.transform(fly);
+
+          // Different curves for x and y create the arc
+          offset = Offset(_startOffset.dx * (1 - x), _startOffset.dy * (1 - y));
+          angle = _tilt * (1 - y);
+          scale = 0.3 + (0.7 * y) + (0.2 * math.sin(math.pi * beat));
+          // Quick fade in, fade out at the end
+          opacity = math.min(t / 0.15, (1 - t) / 0.25).clamp(0.0, 1.0);
+        }
 
         return Opacity(
           opacity: opacity,
           child: Transform.translate(
-            offset: Offset(0, offsetY),
-            child: Transform.scale(scale: scale, child: child),
+            offset: offset,
+            child: Transform.rotate(
+              angle: angle,
+              child: Transform.scale(scale: scale, child: child),
+            ),
           ),
         );
       },

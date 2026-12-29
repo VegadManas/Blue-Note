@@ -123,7 +123,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
     ProfileMedia(id: '4', imagePath: 'assets/images/other_user/repost_4.jpg'),
   ];
 
-  bool _isFollowing = true;
+  bool _isFollowing = false;
   ProfileTab _selectedTab = ProfileTab.posts;
 
   @override
