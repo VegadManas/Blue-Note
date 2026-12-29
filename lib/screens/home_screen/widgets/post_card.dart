@@ -95,6 +95,8 @@ class _PostCardState extends State<PostCard>
   int _heartBurst = 0;
   // Goes up on every favorite to replay the floating stars.
   int _starBurst = 0;
+  // True while stars are dropping into the button on bookmark.
+  bool _isStarDropping = false;
 
   @override
   void initState() {
@@ -124,6 +126,7 @@ class _PostCardState extends State<PostCard>
     _progress = 0;
     _heartBurst = 0;
     _starBurst = 0;
+    _isStarDropping = false;
   }
 
   void _toggleLike() {
@@ -160,11 +163,11 @@ class _PostCardState extends State<PostCard>
   }
 
   void _toggleFavorite() {
+    final nextFavorite = !_isFavorite;
     setState(() {
-      _isFavorite = !_isFavorite;
-
-      // Stars fly only when adding to favorite, not when removing.
-      if (_isFavorite) _starBurst++;
+      _isFavorite = nextFavorite;
+      _starBurst++;
+      _isStarDropping = nextFavorite;
     });
 
     widget.onFavoriteChanged?.call(_isFavorite);
@@ -229,11 +232,12 @@ class _PostCardState extends State<PostCard>
   Widget _buildHeader(PostItem post) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: widget.onProfileTap,
-            child: Container(
+      child: GestureDetector(
+        onTap: widget.onProfileTap,
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          children: [
+            Container(
               width: 40,
               height: 40,
               padding: const EdgeInsets.all(2),
@@ -246,98 +250,101 @@ class _PostCardState extends State<PostCard>
               ),
               child: ClipOval(child: AppImage(post.profileImage)),
             ),
-          ),
 
-          const SizedBox(width: 8),
+            const SizedBox(width: 8),
 
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  post.userName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.black,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  '${post.location} · ${post.timeAgo}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // Follow / Following button
-          GestureDetector(
-            onTap: _toggleFollow,
-            child: _isFollowing
-                ? Container(
-                    height: 30,
-                    padding: const EdgeInsets.all(1.3),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.primary2],
-                      ),
-                      borderRadius: BorderRadius.circular(15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    post.userName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.black,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 17),
-                      alignment: Alignment.center,
+                  ),
+                  Text(
+                    '${post.location} · ${post.timeAgo}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            // Follow / Following button
+            GestureDetector(
+              onTap: _toggleFollow,
+              child: _isFollowing
+                  ? Container(
+                      height: 30,
+                      padding: const EdgeInsets.all(1.3),
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        gradient: const LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary2],
+                        ),
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: ShaderMask(
-                        shaderCallback: (bounds) => const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primary2],
-                        ).createShader(bounds),
-                        child: const Text(
-                          'Following',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 17),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [AppColors.primary, AppColors.primary2],
+                          ).createShader(bounds),
+                          child: const Text(
+                            'Following',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  )
-                : Container(
-                    height: 30,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.primary2],
+                    )
+                  : Container(
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary2],
+                        ),
+                        borderRadius: BorderRadius.circular(15),
                       ),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: const Text(
-                      'Follow',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                      child: const Text(
+                        'Follow',
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-          ),
+            ),
 
-          IconButton(
-            onPressed: _openOptions,
-            color: AppColors.black,
-            icon: const Icon(Icons.more_horiz),
-          ),
-        ],
+            IconButton(
+              onPressed: _openOptions,
+              color: AppColors.black,
+              icon: const Icon(Icons.more_horiz),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -461,12 +468,12 @@ class _PostCardState extends State<PostCard>
 
           const Spacer(),
 
-          // Favorite, with stars floating up above it
+          // Favorite, with stars floating down (add) or up (remove)
           Stack(
             clipBehavior: Clip.none,
             children: [
               _ActionIcon(
-                path: _isFavorite
+                path: (_isFavorite && !_isStarDropping)
                     ? PostIcons.starFilled
                     : PostIcons.starOutline,
                 onTap: _toggleFavorite,
@@ -474,7 +481,14 @@ class _PostCardState extends State<PostCard>
               if (_starBurst > 0)
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: _FloatingStars(key: ValueKey(_starBurst)),
+                    child: _FloatingStars(
+                      key: ValueKey(_starBurst),
+                      isAdding: _isFavorite,
+                      onComplete: () {
+                        if (!mounted) return;
+                        setState(() => _isStarDropping = false);
+                      },
+                    ),
                   ),
                 ),
             ],
@@ -630,17 +644,20 @@ class _HeartBurst extends StatelessWidget {
   }
 }
 
-// Small stars that float up from the favorite button and fade out.
+// Small stars that float down when bookmarking and up when unbookmarking.
 class _FloatingStars extends StatelessWidget {
-  const _FloatingStars({super.key});
+  const _FloatingStars({super.key, required this.isAdding, this.onComplete});
 
-  static const _count = 2;
+  final bool isAdding;
+  final VoidCallback? onComplete;
+  static const _count = 4;
 
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 400),
+      onEnd: onComplete,
       builder: (context, t, _) => Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
@@ -650,23 +667,30 @@ class _FloatingStars extends StatelessWidget {
   }
 
   Widget _star(int i, double t) {
-    // Each star starts a little after the one before it.
     final p = ((t - i * 0.02) / 0.8).clamp(0.0, 1.0);
     if (p == 0 || p == 1) return const SizedBox.shrink();
 
-    // Sways left and right while going up.
-    final dx = math.sin(p * math.pi * 2 + i) * 14;
-    final dy = -Curves.easeOut.transform(p) * (100 + i % 3 * 25);
+    final motion = isAdding ? 1 - p : p;
+    final dir = i.isEven ? 1.0 : -1.0;
+    final amp = 5.0 + (i % 3) * 3.0;
+    final freq = 1.2 + (i % 2) * 0.6;
+    final dx = math.sin(motion * math.pi * freq + i * 1.3) * amp * dir;
+    final dy = -Curves.easeOut.transform(motion) * (50 + i % 3 * 15);
     final size = 12.0 + i % 3 * 4;
+    final opacity = isAdding ? (p * 4).clamp(0.0, 1.0) : 1 - p;
+    final scale = !isAdding && p > 0.65 ? 1.0 + ((p - 0.65) / 0.35) * 1.2 : 1.0;
 
     return Transform.translate(
       offset: Offset(dx, dy),
       child: Opacity(
-        opacity: 1 - p,
-        child: SvgPicture.asset(
-          PostIcons.starFilled,
-          width: size,
-          height: size,
+        opacity: opacity,
+        child: Transform.scale(
+          scale: scale,
+          child: SvgPicture.asset(
+            PostIcons.starFilled,
+            width: size,
+            height: size,
+          ),
         ),
       ),
     );

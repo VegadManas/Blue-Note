@@ -2,7 +2,8 @@
  The row under the header: the round "New" button followed by the user's
  highlights (round picture with a gradient ring and a label). It scrolls
  sideways. The parent passes the highlights list, so an empty list shows only
- the New button (new user).
+ the New button (new user). showNewButton false hides the New button (used on
+ another user's profile).
 */
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/theme/app_colors.dart';
@@ -15,11 +16,13 @@ class ProfileHighlightsRow extends StatelessWidget {
     this.highlights = const [],
     this.onNewTap,
     this.onHighlightTap,
+    this.showNewButton = true,
   });
 
   final List<ProfileHighlight> highlights;
   final VoidCallback? onNewTap;
   final ValueChanged<ProfileHighlight>? onHighlightTap;
+  final bool showNewButton;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +33,10 @@ class ProfileHighlightsRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-        itemCount: highlights.length + 1,
+        itemCount: highlights.length + (showNewButton ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          if (index == 0) {
+          if (showNewButton && index == 0) {
             return _Bubble(
               label: 'New',
               onTap: onNewTap,
@@ -46,7 +49,7 @@ class ProfileHighlightsRow extends StatelessWidget {
               ),
             );
           }
-          final item = highlights[index - 1];
+          final item = highlights[showNewButton ? index - 1 : index];
           return _Bubble(
             label: item.label,
             onTap: () => onHighlightTap?.call(item),

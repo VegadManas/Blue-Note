@@ -26,4 +26,6 @@ abstract class AppRoutes {
 
   static const allcollection = '/allcollection';
   static const createcollection = '/createcollection';
+
+  static const otherProfileScreen = "/otherPorfileScreen";
 }

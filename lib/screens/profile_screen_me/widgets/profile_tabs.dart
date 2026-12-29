@@ -2,6 +2,8 @@
  The Posts / Collects / Draft tab bar. The selected tab has a purple to blue
  line under it. The parent keeps the selected tab and gets onSelected.
  ProfileTab is the list of tabs, add a value there to add a tab.
+ labels (optional) replaces the three tab names, in order. Another user's
+ profile passes ['Posts', 'Videos', 'Reposts'] and treats the tabs by position.
 */
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,12 +15,17 @@ class ProfileTabs extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onSelected,
+    this.labels,
   });
 
   final ProfileTab selected;
   final ValueChanged<ProfileTab> onSelected;
+  final List<String>? labels;
 
   String _label(ProfileTab tab) {
+    final custom = labels;
+    if (custom != null && tab.index < custom.length) return custom[tab.index];
+
     switch (tab) {
       case ProfileTab.posts:
         return 'Posts';

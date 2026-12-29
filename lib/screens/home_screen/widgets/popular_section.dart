@@ -20,6 +20,7 @@ class PopularSection extends StatelessWidget {
     this.onFollowTap,
     this.onDismiss,
     this.onHideAll,
+    this.onProfileTap,
   });
 
   final List<SuggestedCreator> creators;
@@ -27,6 +28,7 @@ class PopularSection extends StatelessWidget {
   final double cardWidth;
   final VoidCallback? onSeeAllTap;
   final ValueChanged<SuggestedCreator>? onFollowTap;
+  final ValueChanged<SuggestedCreator>? onProfileTap;
   final ValueChanged<SuggestedCreator>? onDismiss;
   final VoidCallback? onHideAll;
 
@@ -87,6 +89,7 @@ class PopularSection extends StatelessWidget {
                 width: cardWidth,
                 onFollowTap: () => onFollowTap?.call(creators[index]),
                 onDismiss: () => onDismiss?.call(creators[index]),
+                onProfileTap: () => onProfileTap?.call(creators[index]),
               ),
             ),
           ),
@@ -102,8 +105,10 @@ class _CreatorCard extends StatelessWidget {
     required this.width,
     required this.onFollowTap,
     required this.onDismiss,
+    required this.onProfileTap,
   });
 
+  final VoidCallback onProfileTap;
   final SuggestedCreator creator;
   final double width;
   final VoidCallback onFollowTap;
@@ -130,54 +135,73 @@ class _CreatorCard extends StatelessWidget {
         children: [
           Column(
             children: [
-              const SizedBox(height: 4),
-              Container(
-                width: 64,
-                height: 64,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: creator.hasStory
-                      ? const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primary2],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
-                  color: creator.hasStory ? null : AppColors.chipBorder,
-                ),
-                child: ClipOval(child: AppImage(creator.profileImage)),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      creator.name,
+              // Profile area: tapping opens the creator's profile.
+              GestureDetector(
+                onTap: onProfileTap,
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    Container(
+                      width: 64,
+                      height: 64,
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: creator.hasStory
+                            ? const LinearGradient(
+                                colors: [AppColors.primary, AppColors.primary2],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : null,
+                        color: creator.hasStory ? null : AppColors.chipBorder,
+                      ),
+                      child: ClipOval(child: AppImage(creator.profileImage)),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            creator.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.black,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (creator.isVerified) ...[
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.verified,
+                            size: 16,
+                            color: AppColors.link,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      creator.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.black,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        color: AppColors.muted,
+                        fontSize: 12,
                       ),
                     ),
-                  ),
-                  if (creator.isVerified) ...[
-                    const SizedBox(width: 4),
-                    const Icon(Icons.verified, size: 16, color: AppColors.link),
                   ],
-                ],
+                ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                creator.subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
-              ),
+
               const Spacer(),
+
+              // Follow button: tapping only follows the creator.
               GestureDetector(
                 onTap: onFollowTap,
                 child: Container(
@@ -201,6 +225,8 @@ class _CreatorCard extends StatelessWidget {
               ),
             ],
           ),
+
+          // Dismiss button remains independent.
           Positioned(
             top: 0,
             right: 0,

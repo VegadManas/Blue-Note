@@ -249,6 +249,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildPopular() => PopularSection(
     key: const ValueKey('popular'),
     creators: _creators,
+
+    onProfileTap: (creator) {
+      Get.toNamed(
+        AppRoutes.otherProfileScreen,
+        arguments: {'name': creator.name, 'avatar': creator.profileImage},
+      );
+    },
+
     onHideAll: () => setState(() => _showPopular = false),
   );
 
@@ -338,7 +346,20 @@ class _HomeScreenState extends State<HomeScreen> {
         // The keys keep likes and follows in place when a block is hidden.
         KeyedSubtree(
           key: ValueKey(_posts[i].id),
-          child: inColumn(PostCard(post: _posts[i])),
+          child: inColumn(
+            PostCard(
+              post: _posts[i],
+              onProfileTap: () {
+                Get.toNamed(
+                  AppRoutes.otherProfileScreen,
+                  arguments: {
+                    'name': _posts[i].userName,
+                    'profileImage': _posts[i].profileImage,
+                  },
+                );
+              },
+            ),
+          ),
         ),
         if (_showPopular && !hasSidePanel && i + 1 == _popularAfterPost)
           _buildPopular(),

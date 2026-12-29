@@ -6,6 +6,9 @@
  content with a dark fade, otherwise a plain gradient is used. It draws
  behind the status bar, so it adds the top safe area itself. Everything comes
  from ProfileData, every button has a callback.
+ isOwnProfile (default true) switches the buttons: false is another user's
+ profile, which has no Change Background and no Edit Profile and shows a
+ Following / Message row instead (onFollowTap, onMessageTap, isFollowing).
 */
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/routes/app_routes.dart';
@@ -24,6 +27,10 @@ class ProfileHeader extends StatelessWidget {
     this.onChangeBackgroundTap,
     this.onAddPhotoTap,
     this.onEditProfileTap,
+    this.isOwnProfile = true,
+    this.isFollowing = false,
+    this.onFollowTap,
+    this.onMessageTap,
   });
 
   final ProfileData profile;
@@ -32,6 +39,10 @@ class ProfileHeader extends StatelessWidget {
   final VoidCallback? onChangeBackgroundTap;
   final VoidCallback? onAddPhotoTap;
   final VoidCallback? onEditProfileTap;
+  final bool isOwnProfile;
+  final bool isFollowing;
+  final VoidCallback? onFollowTap;
+  final VoidCallback? onMessageTap;
 
   static const _glass = Color(0x33FFFFFF);
   static const _shareIcon = 'assets/icons/share.svg';
@@ -82,6 +93,10 @@ class ProfileHeader extends StatelessWidget {
                           ),
                           const SizedBox(height: 16),
                           _buildStatsRow(),
+                          if (!isOwnProfile) ...[
+                            const SizedBox(height: 16),
+                            _buildActionButtons(),
+                          ],
                         ],
                       ),
                     ),
@@ -102,8 +117,10 @@ class ProfileHeader extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              _buildBackgroundButton(),
-              const SizedBox(width: 8),
+              if (isOwnProfile) ...[
+                _buildBackgroundButton(),
+                const SizedBox(width: 8),
+              ],
               _buildShareButton(),
             ],
           ),
@@ -116,7 +133,9 @@ class ProfileHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildProfileRow(nameAction: _buildEditButton()),
+                _buildProfileRow(
+                  nameAction: isOwnProfile ? _buildEditButton() : null,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   profile.bio,
@@ -128,6 +147,10 @@ class ProfileHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _buildStats(),
+                if (!isOwnProfile) ...[
+                  const SizedBox(height: 16),
+                  _buildActionButtons(),
+                ],
               ],
             ),
           ),
@@ -176,8 +199,10 @@ class ProfileHeader extends StatelessWidget {
           icon: const Icon(Icons.menu),
         ),
         const Spacer(),
-        _buildBackgroundButton(),
-        const SizedBox(width: 4),
+        if (isOwnProfile) ...[
+          _buildBackgroundButton(),
+          const SizedBox(width: 4),
+        ],
         _buildShareButton(),
       ],
     );
@@ -343,9 +368,62 @@ class ProfileHeader extends StatelessWidget {
             child: _buildStats(),
           ),
         ),
+        if (isOwnProfile) ...[
+          const SizedBox(width: 12),
+          const Spacer(),
+          _buildEditButton(),
+        ],
+      ],
+    );
+  }
+
+  // Other user's profile: "Following" (outlined, or filled "Follow") and "Message".
+  Widget _buildActionButtons() {
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: onFollowTap,
+            child: isFollowing
+                ? CustomPaint(
+                    painter: _GradientBorderPainter(),
+                    child: const _ActionLabel(
+                      text: 'Following',
+                      color: AppColors.logoStart,
+                    ),
+                  )
+                : Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.button, AppColors.accentBlue],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const _ActionLabel(
+                      text: 'Follow',
+                      color: AppColors.white,
+                    ),
+                  ),
+          ),
+        ),
         const SizedBox(width: 12),
-        const Spacer(),
-        _buildEditButton(),
+        Expanded(
+          child: GestureDetector(
+            onTap: onMessageTap,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0x59FFFFFF),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0x66FFFFFF)),
+              ),
+              child: const _ActionLabel(
+                text: 'Message',
+                color: AppColors.white,
+                size: 17,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -375,6 +453,51 @@ class ProfileHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ActionLabel extends StatelessWidget {
+  const _ActionLabel({required this.text, required this.color, this.size = 15});
+
+  final String text;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: Center(
+        child: Text(
+          text,
+          style: TextStyle(
+            color: color,
+            fontSize: size,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GradientBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.75);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..shader = const LinearGradient(
+        colors: [AppColors.button, AppColors.primary2],
+      ).createShader(rect);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2)),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _Stat extends StatelessWidget {

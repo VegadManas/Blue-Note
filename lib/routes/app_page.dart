@@ -7,6 +7,7 @@ import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:bluenote/screens/main_screen/main_screen.dart';
 import 'package:bluenote/screens/message_screen.dart/create_group_screen.dart';
 import 'package:bluenote/screens/notification_screen/notification_screen.dart';
+import 'package:bluenote/screens/other_user_profile/other_user_profile_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/all_boards_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/all_collection_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/create_collection_screen.dart';
@@ -58,6 +59,11 @@ class AppPages {
     GetPage(
       name: AppRoutes.createcollection,
       page: () => const CreateCollectionScreen(),
+    ),
+
+    GetPage(
+      name: AppRoutes.otherProfileScreen,
+      page: () => const OtherUserProfileScreen(),
     ),
   ];
 }
