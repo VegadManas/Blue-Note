@@ -1,4 +1,3 @@
-import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/theme/app_size.dart';
 import 'package:bluenote/widgets/app_header.dart';
 import 'package:bluenote/widgets/app_image.dart';

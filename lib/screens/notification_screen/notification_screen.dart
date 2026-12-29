@@ -186,14 +186,19 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 Expanded(
                   child: Container(
                     color: AppColors.offWhite,
-                    child: NotificationScale(
-                      scale: isWide ? _desktopTileScale : _tileScale,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-                        itemCount: _notifications.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) =>
-                            NotificationTile(item: _notifications[index]),
+                    // Stops very large phone fonts from breaking the cards.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.2,
+                      child: NotificationScale(
+                        scale: isWide ? _desktopTileScale : _tileScale,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+                          itemCount: _notifications.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) =>
+                              NotificationTile(item: _notifications[index]),
+                        ),
                       ),
                     ),
                   ),

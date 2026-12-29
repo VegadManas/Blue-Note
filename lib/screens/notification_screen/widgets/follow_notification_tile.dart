@@ -1,8 +1,8 @@
 /*
  Tile for follow request and "started following you". Both look the same,
- only the title text and the button change:
- followRequest -> "<name> Follow Request" with a solid "Accept" button
- follow        -> "<name> started following you" with a gradient "Follow Back"
+ only the title text and the button label change:
+ followRequest -> "<name> Follow Request" with an "Accept" button
+ follow        -> "<name> started following you" with a "Follow Back" button
  The subtitle is "<timeAgo> · <detail>" (detail is mutuals or a city).
  All sizes are multiplied by NotificationScale (see notification_card.dart).
 */
@@ -52,7 +52,7 @@ class FollowNotificationTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.black,
@@ -73,9 +73,6 @@ class FollowNotificationTile extends StatelessWidget {
           SizedBox(width: 8 * s),
           NotificationActionButton(
             label: _isRequest ? 'Accept' : 'Follow Back',
-            style: _isRequest
-                ? NotificationActionStyle.solid
-                : NotificationActionStyle.gradient,
             onTap: onActionTap,
           ),
         ],

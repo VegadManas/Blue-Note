@@ -37,6 +37,9 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   static const _showDebugSwitch = false;
 
+  // Widest the content under the banner can be. Lower it for a narrower page.
+  static const double _maxContentWidth = 800;
+
   static const _newUserProfile = ProfileData(
     name: 'Linnea',
     userId: '9482014',
@@ -205,8 +208,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
-
     return Scaffold(
       backgroundColor: AppColors.offWhite,
       floatingActionButton: _showDebugSwitch
@@ -227,7 +228,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? constraints.maxWidth * 0.1 : 0,
+                horizontal: constraints.maxWidth > _maxContentWidth
+                    ? (constraints.maxWidth - _maxContentWidth) / 2
+                    : 0,
               ),
               sliver: SliverMainAxisGroup(
                 slivers: [

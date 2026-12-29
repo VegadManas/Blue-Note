@@ -14,9 +14,12 @@ class NotificationScale extends InheritedWidget {
   static double of(BuildContext context) {
     final inherited = context
         .dependOnInheritedWidgetOfExactType<NotificationScale>();
-    final screenFactor = (MediaQuery.sizeOf(context).width / 390)
-        .clamp(0.9, 1.3)
-        .toDouble();
+    final width = MediaQuery.sizeOf(context).width;
+    // Phones follow the screen width (390 is the base design).
+    // Wide screens keep the old fixed factor.
+    final screenFactor = width >= 600
+        ? 1.3
+        : (width / 390).clamp(0.82, 1.1).toDouble();
 
     return (inherited?.scale ?? 1) * screenFactor;
   }
@@ -112,17 +115,21 @@ class NotificationTypeChip extends StatelessWidget {
           else if (icon != null)
             Icon(icon, size: 18 * s, color: iconColor ?? AppColors.button),
           SizedBox(width: 5 * s),
-          ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (bounds) => const LinearGradient(
-              colors: [AppColors.primary, AppColors.primary2],
-            ).createShader(bounds),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: AppColors.white,
-                fontSize: 12 * s,
-                fontWeight: FontWeight.w600,
+          Flexible(
+            child: ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                colors: [AppColors.primary, AppColors.primary2],
+              ).createShader(bounds),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.white,
+                  fontSize: 12 * s,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -132,49 +139,39 @@ class NotificationTypeChip extends StatelessWidget {
   }
 }
 
-enum NotificationActionStyle { solid, gradient, soft }
-
+/// The one button style used by Accept, Follow Back and Reply.
 class NotificationActionButton extends StatelessWidget {
-  const NotificationActionButton({
-    super.key,
-    required this.label,
-    this.onTap,
-    this.style = NotificationActionStyle.solid,
-  });
+  const NotificationActionButton({super.key, required this.label, this.onTap});
 
   final String label;
   final VoidCallback? onTap;
-  final NotificationActionStyle style;
 
   @override
   Widget build(BuildContext context) {
     final s = NotificationScale.of(context);
-    final isSoft = style == NotificationActionStyle.soft;
-    final isGradient = style == NotificationActionStyle.gradient;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: (isSoft ? 26 : 34) * s,
-        padding: EdgeInsets.symmetric(horizontal: (isSoft ? 12 : 20) * s),
-        alignment: Alignment.center,
+        constraints: BoxConstraints(minHeight: 26 * s),
+        padding: EdgeInsets.symmetric(horizontal: 12 * s, vertical: 4 * s),
         decoration: BoxDecoration(
-          color: isGradient
-              ? null
-              : (isSoft ? AppColors.chipBackground : AppColors.button),
-          gradient: isGradient
-              ? const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primary2],
-                )
-              : null,
+          gradient: const LinearGradient(
+            colors: [AppColors.primary, AppColors.primary2],
+          ),
           borderRadius: BorderRadius.circular(20 * s),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSoft ? AppColors.button : AppColors.white,
-            fontSize: (isSoft ? 12 : 14) * s,
-            fontWeight: FontWeight.w600,
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(
+              color: AppColors.white,
+              fontSize: 12 * s,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

@@ -66,6 +66,7 @@ class CommentNotificationTile extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(width: 6 * s),
                     _TimeText(item.timeAgo),
                   ],
                 ),
@@ -94,11 +95,7 @@ class CommentNotificationTile extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 8 * s),
-                    NotificationActionButton(
-                      label: 'Reply',
-                      style: NotificationActionStyle.soft,
-                      onTap: onReplyTap,
-                    ),
+                    NotificationActionButton(label: 'Reply', onTap: onReplyTap),
                   ],
                 ),
               ],
@@ -292,8 +289,16 @@ class _PostTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [chip, _TimeText(timeAgo)],
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: chip,
+                      ),
+                    ),
+                    SizedBox(width: 6 * s),
+                    _TimeText(timeAgo),
+                  ],
                 ),
                 SizedBox(height: 6 * s),
                 body,

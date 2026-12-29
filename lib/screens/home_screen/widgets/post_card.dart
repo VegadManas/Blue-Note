@@ -19,6 +19,9 @@ import 'package:bluenote/screens/home_screen/widgets/post_option.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 class PostIcons {
@@ -90,6 +93,8 @@ class _PostCardState extends State<PostCard>
 
   // Goes up on every double tap to replay the heart animation.
   int _heartBurst = 0;
+  // Goes up on every favorite to replay the floating stars.
+  int _starBurst = 0;
 
   @override
   void initState() {
@@ -118,12 +123,16 @@ class _PostCardState extends State<PostCard>
     _isMuted = true;
     _progress = 0;
     _heartBurst = 0;
+    _starBurst = 0;
   }
 
   void _toggleLike() {
     setState(() {
       _isLiked = !_isLiked;
       _likeCount += _isLiked ? 1 : -1;
+
+      // Show the big heart only when liking, not when removing the like.
+      if (_isLiked) _heartBurst++;
     });
 
     widget.onLikeChanged?.call(_isLiked);
@@ -151,7 +160,12 @@ class _PostCardState extends State<PostCard>
   }
 
   void _toggleFavorite() {
-    setState(() => _isFavorite = !_isFavorite);
+    setState(() {
+      _isFavorite = !_isFavorite;
+
+      // Stars fly only when adding to favorite, not when removing.
+      if (_isFavorite) _starBurst++;
+    });
 
     widget.onFavoriteChanged?.call(_isFavorite);
   }
@@ -447,10 +461,23 @@ class _PostCardState extends State<PostCard>
 
           const Spacer(),
 
-          // Favorite
-          _ActionIcon(
-            path: _isFavorite ? PostIcons.starFilled : PostIcons.starOutline,
-            onTap: _toggleFavorite,
+          // Favorite, with stars floating up above it
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _ActionIcon(
+                path: _isFavorite
+                    ? PostIcons.starFilled
+                    : PostIcons.starOutline,
+                onTap: _toggleFavorite,
+              ),
+              if (_starBurst > 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: _FloatingStars(key: ValueKey(_starBurst)),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -580,7 +607,7 @@ class _ReelProgressBar extends StatelessWidget {
   }
 }
 
-// Big heart that pops up and fades out after a double tap.
+// Big heart that pops up and fades out after a like.
 class _HeartBurst extends StatelessWidget {
   const _HeartBurst({super.key});
 
@@ -598,6 +625,49 @@ class _HeartBurst extends StatelessWidget {
       ),
       child: const Center(
         child: Icon(Icons.favorite, size: 96, color: AppColors.likePink),
+      ),
+    );
+  }
+}
+
+// Small stars that float up from the favorite button and fade out.
+class _FloatingStars extends StatelessWidget {
+  const _FloatingStars({super.key});
+
+  static const _count = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 2500),
+      builder: (context, t, _) => Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [for (var i = 0; i < _count; i++) _star(i, t)],
+      ),
+    );
+  }
+
+  Widget _star(int i, double t) {
+    // Each star starts a little after the one before it.
+    final p = ((t - i * 0.02) / 0.8).clamp(0.0, 1.0);
+    if (p == 0 || p == 1) return const SizedBox.shrink();
+
+    // Sways left and right while going up.
+    final dx = math.sin(p * math.pi * 2 + i) * 14;
+    final dy = -Curves.easeOut.transform(p) * (100 + i % 3 * 25);
+    final size = 12.0 + i % 3 * 4;
+
+    return Transform.translate(
+      offset: Offset(dx, dy),
+      child: Opacity(
+        opacity: 1 - p,
+        child: SvgPicture.asset(
+          PostIcons.starFilled,
+          width: size,
+          height: size,
+        ),
       ),
     );
   }
