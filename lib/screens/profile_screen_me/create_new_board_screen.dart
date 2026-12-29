@@ -90,96 +90,102 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      body: Column(
-        children: [
-          AppHeader(
-            title: 'Create board',
-            height: 56,
-            titleSize: 18,
-            titleColor: AppColors.black,
-            titleWeight: FontWeight.w600,
-            backgroundColor: AppColors.white,
-            leading: IconButton(
-              onPressed: Get.back,
-              icon: const Icon(Icons.close, color: AppColors.black),
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: PillButton(text: 'Create', onTap: _create, filled: true),
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppHeader(
+              title: 'Create board',
+              height: 56,
+              titleSize: 18,
+              titleColor: AppColors.black,
+              titleWeight: FontWeight.w600,
+              backgroundColor: AppColors.white,
+              leading: IconButton(
+                onPressed: Get.back,
+                icon: const Icon(Icons.close, color: AppColors.black),
               ),
-            ],
-            showActionButton: false,
-            padding: EdgeInsets.zero,
-          ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: isDesktop ? 640 : double.infinity,
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: PillButton(
+                    text: 'Create',
+                    onTap: _create,
+                    filled: true,
+                  ),
                 ),
-                child: ListView(
-                  padding: EdgeInsets.all(isDesktop ? 32 : 24),
-                  children: [
-                    const Text('Board name', style: _heading),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _name,
-                      autofocus: false,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: AppColors.white,
-                        enabledBorder: _outline,
-                        focusedBorder: _outline,
+              ],
+              showActionButton: false,
+              padding: EdgeInsets.zero,
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 640 : double.infinity,
+                  ),
+                  child: ListView(
+                    padding: EdgeInsets.all(isDesktop ? 32 : 24),
+                    children: [
+                      const Text('Board name', style: _heading),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _name,
+                        autofocus: false,
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: AppColors.white,
+                          enabledBorder: _outline,
+                          focusedBorder: _outline,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Ideas for you',
-                      style: TextStyle(fontSize: 13, color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 8),
-                    _IdeaChips(ideas: _ideas, onSelected: _selectIdea),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Collaborators', style: _heading),
-                              Text(
-                                'Invite friends to save pins together',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.muted,
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Ideas for you',
+                        style: TextStyle(fontSize: 13, color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 8),
+                      _IdeaChips(ideas: _ideas, onSelected: _selectIdea),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Collaborators', style: _heading),
+                                Text(
+                                  'Invite friends to save pins together',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.muted,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        PillButton(
-                          text: 'Add',
-                          svgAsset: 'assets/icons/add_ppl.svg',
-                          onTap: () {}, // TODO: open the friend picker
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    for (final friend in _friends)
-                      CollaboratorTile(
-                        friend: friend,
-                        isInvited: _invited.contains(friend.id),
-                        onInvite: () => _toggleInvite(friend.id),
+                          PillButton(
+                            text: 'Add',
+                            svgAsset: 'assets/icons/add_ppl.svg',
+                            onTap: () {}, // TODO: open the friend picker
+                          ),
+                        ],
                       ),
-                  ],
+                      const SizedBox(height: 12),
+                      for (final friend in _friends)
+                        CollaboratorTile(
+                          friend: friend,
+                          isInvited: _invited.contains(friend.id),
+                          onInvite: () => _toggleInvite(friend.id),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -7,6 +7,7 @@
 import 'package:bluenote/models/suggested_creator.dart';
 import 'package:bluenote/screens/home_screen/widgets/section_menu_button.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/follow_button.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,7 +100,7 @@ class PopularSection extends StatelessWidget {
   }
 }
 
-class _CreatorCard extends StatelessWidget {
+class _CreatorCard extends StatefulWidget {
   const _CreatorCard({
     required this.creator,
     required this.width,
@@ -108,16 +109,25 @@ class _CreatorCard extends StatelessWidget {
     required this.onProfileTap,
   });
 
-  final VoidCallback onProfileTap;
   final SuggestedCreator creator;
   final double width;
   final VoidCallback onFollowTap;
   final VoidCallback onDismiss;
+  final VoidCallback onProfileTap;
+
+  @override
+  State<_CreatorCard> createState() => _CreatorCardState();
+}
+
+class _CreatorCardState extends State<_CreatorCard> {
+  bool _isFollowing = false;
 
   @override
   Widget build(BuildContext context) {
+    final creator = widget.creator;
+
     return Container(
-      width: width,
+      width: widget.width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -137,7 +147,7 @@ class _CreatorCard extends StatelessWidget {
             children: [
               // Profile area: tapping opens the creator's profile.
               GestureDetector(
-                onTap: onProfileTap,
+                onTap: widget.onProfileTap,
                 behavior: HitTestBehavior.opaque,
                 child: Column(
                   children: [
@@ -201,27 +211,18 @@ class _CreatorCard extends StatelessWidget {
 
               const Spacer(),
 
-              // Follow button: tapping only follows the creator.
-              GestureDetector(
-                onTap: onFollowTap,
-                child: Container(
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primary2],
-                    ),
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: const Text(
-                    'Follow',
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+              // Follow / Following button.
+              FollowButton(
+                isFollowing: _isFollowing,
+                onTap: () {
+                  setState(() {
+                    _isFollowing = !_isFollowing;
+                  });
+
+                  widget.onFollowTap();
+                },
+                height: 34,
+                fontSize: 14,
               ),
             ],
           ),
@@ -231,7 +232,7 @@ class _CreatorCard extends StatelessWidget {
             top: 0,
             right: 0,
             child: GestureDetector(
-              onTap: onDismiss,
+              onTap: widget.onDismiss,
               behavior: HitTestBehavior.opaque,
               child: const Icon(Icons.close, size: 18, color: AppColors.black),
             ),

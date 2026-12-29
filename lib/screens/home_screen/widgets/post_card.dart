@@ -18,6 +18,7 @@ import 'package:bluenote/models/post_items.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_option.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/follow_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'dart:math' as math;
@@ -130,12 +131,13 @@ class _PostCardState extends State<PostCard>
   }
 
   void _toggleLike() {
-    setState(() {
-      _isLiked = !_isLiked;
-      _likeCount += _isLiked ? 1 : -1;
+    final nextLiked = !_isLiked;
 
-      // Show the big heart only when liking, not when removing the like.
-      if (_isLiked) _heartBurst++;
+    setState(() {
+      _isLiked = nextLiked;
+      _likeCount += nextLiked ? 1 : -1;
+
+      _heartBurst++;
     });
 
     widget.onLikeChanged?.call(_isLiked);
@@ -281,62 +283,7 @@ class _PostCardState extends State<PostCard>
             ),
 
             const SizedBox(width: 8),
-
-            // Follow / Following button
-            GestureDetector(
-              onTap: _toggleFollow,
-              child: _isFollowing
-                  ? Container(
-                      height: 30,
-                      padding: const EdgeInsets.all(1.3),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primary2],
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 17),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [AppColors.primary, AppColors.primary2],
-                          ).createShader(bounds),
-                          child: const Text(
-                            'Following',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : Container(
-                      height: 30,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primary2],
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: const Text(
-                        'Follow',
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-            ),
+            FollowButton(isFollowing: _isFollowing, onTap: _toggleFollow),
 
             IconButton(
               onPressed: _openOptions,
@@ -366,7 +313,12 @@ class _PostCardState extends State<PostCard>
           ),
 
           if (_heartBurst > 0)
-            IgnorePointer(child: _HeartBurst(key: ValueKey(_heartBurst))),
+            IgnorePointer(
+              child: _HeartBurst(
+                key: ValueKey(_heartBurst),
+                isRemoving: !_isLiked,
+              ),
+            ),
 
           if (post.songTitle != null)
             Positioned(
@@ -621,22 +573,37 @@ class _ReelProgressBar extends StatelessWidget {
   }
 }
 
-// Big heart that pops up and fades out after a like.
 class _HeartBurst extends StatelessWidget {
-  const _HeartBurst({super.key});
+  const _HeartBurst({super.key, this.isRemoving = false});
+
+  final bool isRemoving;
 
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 700),
-      builder: (context, t, child) => Opacity(
-        opacity: t < 0.7 ? 1.0 : ((1 - t) / 0.3).clamp(0.0, 1.0),
-        child: Transform.scale(
-          scale: Curves.easeOutBack.transform((t * 2.5).clamp(0.0, 1.0)),
-          child: child,
-        ),
-      ),
+      builder: (context, t, child) {
+        final opacity = isRemoving
+            ? 1 - t
+            : t < 0.7
+            ? 1.0
+            : ((1 - t) / 0.3).clamp(0.0, 1.0);
+
+        final scale = isRemoving
+            ? 1 - (t * 0.7)
+            : Curves.easeOutBack.transform((t * 2.5).clamp(0.0, 1.0));
+
+        final offsetY = isRemoving ? -120 * t : 0.0;
+
+        return Opacity(
+          opacity: opacity,
+          child: Transform.translate(
+            offset: Offset(0, offsetY),
+            child: Transform.scale(scale: scale, child: child),
+          ),
+        );
+      },
       child: const Center(
         child: Icon(Icons.favorite, size: 96, color: AppColors.likePink),
       ),

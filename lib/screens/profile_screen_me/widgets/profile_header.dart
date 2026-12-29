@@ -12,6 +12,7 @@
 */
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/widgets/follow_button.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -125,7 +126,7 @@ class ProfileHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 100), // banner height
+        const SizedBox(height: 100),
         Padding(
           padding: const EdgeInsets.only(left: 24),
           child: ConstrainedBox(
@@ -358,52 +359,26 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
+  // Statistics no longer shrink to fit beside the Edit Profile button.
   Widget _buildStatsRow() {
     return Row(
-      children: [
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: _buildStats(),
-          ),
-        ),
-        if (isOwnProfile) ...[
-          const SizedBox(width: 12),
-          const Spacer(),
-          _buildEditButton(),
-        ],
-      ],
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [_buildStats(), if (isOwnProfile) _buildEditButton()],
     );
   }
 
-  // Other user's profile: "Following" (outlined, or filled "Follow") and "Message".
+  // Other user's profile: "Following" and "Message".
   Widget _buildActionButtons() {
     return Row(
       children: [
         Expanded(
-          child: GestureDetector(
+          child: FollowButton(
+            isFollowing: isFollowing,
             onTap: onFollowTap,
-            child: isFollowing
-                ? CustomPaint(
-                    painter: _GradientBorderPainter(),
-                    child: const _ActionLabel(
-                      text: 'Following',
-                      color: AppColors.logoStart,
-                    ),
-                  )
-                : Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.button, AppColors.accentBlue],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const _ActionLabel(
-                      text: 'Follow',
-                      color: AppColors.white,
-                    ),
-                  ),
+            height: 40,
+            fontSize: 15,
+            horizontalPadding: 17,
           ),
         ),
         const SizedBox(width: 12),
@@ -480,26 +455,6 @@ class _ActionLabel extends StatelessWidget {
   }
 }
 
-class _GradientBorderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(0.75);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..shader = const LinearGradient(
-        colors: [AppColors.button, AppColors.primary2],
-      ).createShader(rect);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2)),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label});
 
@@ -513,15 +468,25 @@ class _Stat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.white,
-            fontSize: 35,
+            fontSize: (MediaQuery.sizeOf(context).width * 0.05).clamp(
+              18.0,
+              24.0,
+            ),
             fontWeight: FontWeight.w600,
           ),
         ),
+        const Text('', style: TextStyle(fontSize: 0)),
         Text(
           label,
-          style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13),
+          style: TextStyle(
+            color: Color(0xCCFFFFFF),
+            fontSize: (MediaQuery.sizeOf(context).width * 0.035).clamp(
+              12.0,
+              16.0,
+            ),
+          ),
         ),
       ],
     );

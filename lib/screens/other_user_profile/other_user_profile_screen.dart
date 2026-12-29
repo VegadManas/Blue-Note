@@ -1,12 +1,12 @@
 /*
- Profile of ANOTHER user. It reuses the Me profile widgets: ProfileHeader
- (isOwnProfile: false shows Following / Message instead of Edit Profile and
- Change Background), ProfileHighlightsRow (showNewButton: false),
- PinnedBoardsSection, ProfileTabs and ProfileMediaGrid.
+  Profile of ANOTHER user. It reuses the Me profile widgets: ProfileHeader
+  (isOwnProfile: false shows Following / Message instead of Edit Profile and
+  Change Background), ProfileHighlightsRow (showNewButton: false),
+  PinnedBoardsSection, ProfileTabs and ProfileMediaGrid.
 
- The menu button is added separately on top of ProfileHeader and opens
- the existing AppDrawer. ProfileHeader itself is not modified.
-*/
+  The menu button uses ProfileHeader's onMenuTap callback and opens
+  the existing AppDrawer.
+  */
 
 import 'dart:ui' show PointerDeviceKind;
 
@@ -18,6 +18,8 @@ import 'package:bluenote/screens/profile_screen_me/widgets/profile_header.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_highlights.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_media_grid.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_tabs.dart';
+import 'package:bluenote/screens/profile_screen_me/all_boards_screen.dart';
+import 'package:get/get.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -139,29 +141,15 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
           builder: (_, constraints) => CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
-                child: Stack(
-                  children: [
-                    ProfileHeader(
-                      profile: _profile,
-                      isOwnProfile: false,
-                      isFollowing: _isFollowing,
-                      onFollowTap: () =>
-                          setState(() => _isFollowing = !_isFollowing),
-                    ),
-
-                    Positioned(
-                      top: 10,
-                      left: 10,
-                      child: Builder(
-                        builder: (context) => IconButton(
-                          onPressed: () {
-                            Scaffold.of(context).openDrawer();
-                          },
-                          icon: const Icon(Icons.menu, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Builder(
+                  builder: (context) => ProfileHeader(
+                    profile: _profile,
+                    isOwnProfile: false,
+                    isFollowing: _isFollowing,
+                    onFollowTap: () =>
+                        setState(() => _isFollowing = !_isFollowing),
+                    onMenuTap: () => Scaffold.of(context).openDrawer(),
+                  ),
                 ),
               ),
 
@@ -178,8 +166,16 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                       ),
                     ),
 
-                    const SliverToBoxAdapter(
-                      child: PinnedBoardsSection(boards: _boards),
+                    SliverToBoxAdapter(
+                      child: PinnedBoardsSection(
+                        boards: _boards,
+                        onAllBoardsTap: () {
+                          Get.to(
+                            () => const AllBoardsScreen(isOwnProfile: false),
+                            preventDuplicates: false,
+                          );
+                        },
+                      ),
                     ),
 
                     SliverToBoxAdapter(

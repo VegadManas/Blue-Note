@@ -93,51 +93,53 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      body: Column(
-        children: [
-          AppHeader(
-            title: 'Collections',
-            height: 56,
-            titleSize: 18,
-            titleColor: AppColors.black,
-            titleWeight: FontWeight.w600,
-            backgroundColor: AppColors.white,
-            leading: IconButton(
-              onPressed: Get.back,
-              icon: const Icon(Icons.arrow_back, color: AppColors.black),
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppHeader(
+              title: 'Collections',
+              height: 56,
+              titleSize: 18,
+              titleColor: AppColors.black,
+              titleWeight: FontWeight.w600,
+              backgroundColor: AppColors.white,
+              leading: IconButton(
+                onPressed: Get.back,
+                icon: const Icon(Icons.arrow_back, color: AppColors.black),
+              ),
+              showActions: false,
+              showActionButton: false,
+              padding: EdgeInsets.zero,
             ),
-            showActions: false,
-            showActionButton: false,
-            padding: EdgeInsets.zero,
-          ),
-          Expanded(
-            child: isDesktop
-                ? _DesktopBody(
-                    search: _search,
-                    visible: visible,
-                    onCreateTap: _openCreate,
-                    onSearchChanged: () => setState(() {}),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.all(24),
-                    itemCount: visible.length + 2,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (_, i) {
-                      if (i == 0) {
-                        return _CreateCollectionCard(onTap: _openCreate);
-                      }
-                      if (i == 1) {
-                        return SearchField(
-                          controller: _search,
-                          hint: 'Search collections by name or tag',
-                          onChanged: () => setState(() {}),
-                        );
-                      }
-                      return CollectionTile(collection: visible[i - 2]);
-                    },
-                  ),
-          ),
-        ],
+            Expanded(
+              child: isDesktop
+                  ? _DesktopBody(
+                      search: _search,
+                      visible: visible,
+                      onCreateTap: _openCreate,
+                      onSearchChanged: () => setState(() {}),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(24),
+                      itemCount: visible.length + 2,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (_, i) {
+                        if (i == 0) {
+                          return _CreateCollectionCard(onTap: _openCreate);
+                        }
+                        if (i == 1) {
+                          return SearchField(
+                            controller: _search,
+                            hint: 'Search collections by name or tag',
+                            onChanged: () => setState(() {}),
+                          );
+                        }
+                        return CollectionTile(collection: visible[i - 2]);
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
