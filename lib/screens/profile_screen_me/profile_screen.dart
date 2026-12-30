@@ -235,7 +235,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               sliver: SliverMainAxisGroup(
                 slivers: [
                   SliverToBoxAdapter(
-                    child: ProfileHighlightsRow(highlights: _highlights),
+                    child: ProfileHighlightsRow(
+                      highlights: _highlights,
+                      onHighlightTap: (item) =>
+                          Get.toNamed(AppRoutes.story, arguments: item),
+                    ),
                   ),
                   SliverToBoxAdapter(
                     child: PinnedBoardsSection(boards: _boards),

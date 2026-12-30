@@ -28,6 +28,7 @@ class AppColors {
   static const Color storyLive = Color(0xFFE5173F);
   static const Color likePink = Color(0xFFFF1F5B);
   static const Color danger = Color(0xFFE5173F);
+  static const storyBar = Color(0xF2110C16);
 
   static const Color pin_chip_back = Color.fromARGB(143, 165, 164, 165);
 }

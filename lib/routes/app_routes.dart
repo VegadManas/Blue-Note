@@ -28,4 +28,6 @@ abstract class AppRoutes {
   static const createcollection = '/createcollection';
 
   static const otherProfileScreen = "/otherPorfileScreen";
+
+  static const story = '/story';
 }
