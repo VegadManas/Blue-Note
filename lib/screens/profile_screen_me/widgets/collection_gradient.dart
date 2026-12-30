@@ -8,3 +8,9 @@ LinearGradient collectionGradient() => LinearGradient(
     Color.lerp(AppColors.white, AppColors.primary2, 0.12)!,
   ],
 );
+LinearGradient snackbarGradient() => LinearGradient(
+  colors: [
+    Color.lerp(AppColors.white, AppColors.primary, 0.25)!,
+    Color.lerp(AppColors.white, AppColors.primary2, 0.25)!,
+  ],
+);

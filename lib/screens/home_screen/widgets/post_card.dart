@@ -16,6 +16,8 @@
 
 import 'package:bluenote/models/post_items.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_option.dart';
+import 'package:bluenote/screens/home_screen/widgets/save_colletion_sheet.dart';
+
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:bluenote/widgets/follow_button.dart';
@@ -98,6 +100,8 @@ class _PostCardState extends State<PostCard>
   int _starBurst = 0;
   // True while stars are dropping into the button on bookmark.
   bool _isStarDropping = false;
+  // The folder this post is saved in.
+  String _collectionId = defaultCollectionId;
 
   @override
   void initState() {
@@ -128,6 +132,7 @@ class _PostCardState extends State<PostCard>
     _heartBurst = 0;
     _starBurst = 0;
     _isStarDropping = false;
+    _collectionId = defaultCollectionId;
   }
 
   void _toggleLike() {
@@ -162,6 +167,22 @@ class _PostCardState extends State<PostCard>
     setState(() => _progress = value);
 
     widget.onSeek?.call(value);
+  }
+
+  // Star tap: show the sheet first, then play the star animation.
+  Future<void> _openSaveSheet() async {
+    await showSaveCollectionSheet(
+      postImage: widget.post.postImage,
+      selectedId: _collectionId,
+      onSelected: (id) => _collectionId = id,
+    );
+    // Lets the sheet finish sliding down.
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
+
+    _toggleFavorite();
+    // Removed from saved: start again from the default folder next time.
+    if (!_isFavorite) _collectionId = defaultCollectionId;
   }
 
   void _toggleFavorite() {
@@ -450,7 +471,7 @@ class _PostCardState extends State<PostCard>
                   path: (_isFavorite && !_isStarDropping)
                       ? PostIcons.starFilled
                       : PostIcons.starOutline,
-                  onTap: _toggleFavorite,
+                  onTap: _openSaveSheet,
                 ),
                 if (_starBurst > 0)
                   Positioned.fill(

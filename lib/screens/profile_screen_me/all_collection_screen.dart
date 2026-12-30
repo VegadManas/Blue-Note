@@ -1,3 +1,4 @@
+import 'package:bluenote/screens/profile_screen_me/widgets/colletion_data.dart';
 import 'package:bluenote/widgets/app_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -14,24 +15,6 @@ import 'package:bluenote/theme/app_colors.dart';
 
 const _dir = 'assets/images/posts';
 
-Collection _mock(
-  String id,
-  String name,
-  int post,
-  Map<String, int> counts,
-  Duration age, {
-  bool isPinned = false,
-  bool isLocked = false,
-}) => Collection(
-  id: id,
-  name: name,
-  imagePath: '$_dir/post_$post.jpg',
-  counts: counts,
-  updatedAt: DateTime.now().subtract(age),
-  isPinned: isPinned,
-  isLocked: isLocked,
-);
-
 CollectionMedia _mockMedia(String id, String file, CollectionMediaType type) =>
     CollectionMedia(id: id, imagePath: '$_dir/$file.jpg', type: type);
 
@@ -45,39 +28,13 @@ class AllCollectionsScreen extends StatefulWidget {
 class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
   final _search = TextEditingController();
 
-  // Mock data. Replace with the API response later.
-  final _collections = <Collection>[
-    _mock(
-      '1',
-      'Home Decor',
-      5,
-      {'photos': 18, 'reels': 6},
-      const Duration(hours: 2),
-      isPinned: true,
-    ),
-    _mock(
-      '2',
-      'Anime',
-      12,
-      {'photos': 22, 'reels': 9},
-      const Duration(days: 1),
-      isLocked: true,
-    ),
-    _mock(
-      '3',
-      'IOT',
-      2,
-      {'notes': 7, 'schematics': 2},
-      const Duration(days: 3),
-      isPinned: true,
-    ),
-    _mock('4', 'Kyoto Cafes', 1, {
-      'photos': 9,
-      'reels': 2,
-    }, const Duration(days: 5)),
-    _mock('5', 'Synth & Lo-Fi', 7, {'audio reels': 6}, const Duration(days: 7)),
-    _mock('6', '35mm Frames', 4, {'film notes': 3}, const Duration(days: 14)),
-  ];
+  // Opens and closes the "Collected" section.
+  final _sheet = DraggableScrollableController();
+  // Desktop needs its own controller because a controller can attach to only one sheet.
+  final _desktopSheet = DraggableScrollableController();
+
+  // Shared with the save sheet on the home screen.
+  final _collections = allCollections;
 
   // Mock saved media.
   // Later this will hold what the user saved with the star.
@@ -99,6 +56,8 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _sheet.dispose();
+    _desktopSheet.dispose();
     super.dispose();
   }
 
@@ -112,6 +71,15 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final visible = _collections.where((c) => c.matches(_search.text)).toList();
+
+    // Hide the bottom section while typing in search.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+    // Height of the "Collected" bar. It grows a little with large fonts.
+    final barHeight =
+        62 +
+        (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(0.0, 20.0) *
+            1.5;
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
@@ -140,49 +108,86 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
                       search: _search,
                       visible: visible,
                       media: _media,
+                      controller: _desktopSheet,
+                      barHeight: barHeight,
+                      keyboardOpen: keyboardOpen,
                       onCreateTap: _openCreate,
                       onSearchChanged: () => setState(() {}),
                     )
-                  : Column(
-                      children: [
-                        // Create collection card.
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                          child: _CreateCollectionCard(onTap: _openCreate),
-                        ),
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Sheet sizes are fractions of the space below
+                        // the app header.
+                        final closedSize = (barHeight / constraints.maxHeight)
+                            .clamp(0.0, 1.0);
 
-                        const SizedBox(height: 12),
+                        return Stack(
+                          children: [
+                            Column(
+                              children: [
+                                // Create collection card.
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    24,
+                                    16,
+                                    24,
+                                    0,
+                                  ),
+                                  child: _CreateCollectionCard(
+                                    onTap: _openCreate,
+                                  ),
+                                ),
 
-                        // Search field.
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: SearchField(
-                            controller: _search,
-                            hint: 'Search collections by name or tag',
-                            onChanged: () => setState(() {}),
-                          ),
-                        ),
+                                const SizedBox(height: 12),
 
-                        const SizedBox(height: 12),
+                                // Search field.
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                  ),
+                                  child: SearchField(
+                                    controller: _search,
+                                    hint: 'Search collections by name or tag',
+                                    onChanged: () => setState(() {}),
+                                  ),
+                                ),
 
-                        // All collection tiles.
-                        // Only three approximately visible at once.
-                        SizedBox(
-                          height: MediaQuery.sizeOf(context).height * 0.30,
-                          child: ListView.separated(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            itemCount: visible.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (_, index) {
-                              return CollectionTile(collection: visible[index]);
-                            },
-                          ),
-                        ),
+                                const SizedBox(height: 12),
 
-                        // Media dump takes remaining space.
-                        Expanded(child: CollectionMediaDump(items: _media)),
-                      ],
+                                // Collection tiles fill the rest of the screen.
+                                Expanded(
+                                  child: ListView.separated(
+                                    // Bottom space so the last tile is not
+                                    // hidden behind the "Collected" bar.
+                                    padding: EdgeInsets.fromLTRB(
+                                      24,
+                                      0,
+                                      24,
+                                      keyboardOpen ? 8 : barHeight + 8,
+                                    ),
+                                    itemCount: visible.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: 8),
+                                    itemBuilder: (_, index) {
+                                      return CollectionTile(
+                                        collection: visible[index],
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            if (!keyboardOpen)
+                              _CollectedSheet(
+                                controller: _sheet,
+                                closedSize: closedSize,
+                                barHeight: barHeight,
+                                media: _media,
+                              ),
+                          ],
+                        );
+                      },
                     ),
             ),
           ],
@@ -192,10 +197,115 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
   }
 }
 
+// Bottom section: swipe up to see the saved media, swipe down to close.
+class _CollectedSheet extends StatelessWidget {
+  final DraggableScrollableController controller;
+  final double closedSize;
+  final double barHeight;
+  final List<CollectionMedia> media;
+
+  const _CollectedSheet({
+    required this.controller,
+    required this.closedSize,
+    required this.barHeight,
+    required this.media,
+  });
+
+  // Tapping the bar also opens and closes the section.
+  void _toggle() {
+    if (!controller.isAttached) return;
+    final isOpen = controller.size > (closedSize + 1) / 2;
+    controller.animateTo(
+      isOpen ? closedSize : 1,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = BorderRadius.vertical(top: Radius.circular(20));
+
+    return DraggableScrollableSheet(
+      controller: controller,
+      initialChildSize: closedSize,
+      minChildSize: closedSize,
+      maxChildSize: 1,
+      snap: true,
+      builder: (context, scrollController) {
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            color: AppColors.white,
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                blurRadius: 12,
+                offset: Offset(0, -2),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: CustomScrollView(
+              controller: scrollController,
+              physics: const ClampingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              slivers: [
+                // This bar stays at the top while the media scrolls.
+                PinnedHeaderSliver(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toggle,
+                    child: Container(
+                      height: barHeight,
+                      color: AppColors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: AppColors.border,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Collected',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(child: CollectionMediaDump(items: media)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _DesktopBody extends StatelessWidget {
   final TextEditingController search;
   final List<Collection> visible;
   final List<CollectionMedia> media;
+  final DraggableScrollableController controller;
+  final double barHeight;
+  final bool keyboardOpen;
   final VoidCallback onCreateTap;
   final VoidCallback onSearchChanged;
 
@@ -203,71 +313,78 @@ class _DesktopBody extends StatelessWidget {
     required this.search,
     required this.visible,
     required this.media,
+    required this.controller,
+    required this.barHeight,
+    required this.keyboardOpen,
     required this.onCreateTap,
     required this.onSearchChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1080),
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(32, 32, 32, 20),
-              sliver: SliverList.list(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _CreateCollectionCard(onTap: onCreateTap),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final closedSize = (barHeight / constraints.maxHeight).clamp(0.0, 1.0);
+
+        return Stack(
+          children: [
+            // Same vertical content arrangement and scrolling as mobile.
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                      child: _CreateCollectionCard(onTap: onCreateTap),
+                    ),
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: SearchField(
+                        controller: search,
+                        hint: 'Search collections by name or tag',
+                        onChanged: onSearchChanged,
                       ),
-                      const SizedBox(width: 24),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 380),
-                        child: SearchField(
-                          controller: search,
-                          hint: 'Search collections by name or tag',
-                          onChanged: onSearchChanged,
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: ListView.separated(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          0,
+                          24,
+                          keyboardOpen ? 8 : barHeight + 8,
                         ),
+                        itemCount: visible.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (_, index) =>
+                            CollectionTile(collection: visible[index]),
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
-              sliver: SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 12,
-                  mainAxisExtent:
-                      86 +
-                      (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(
-                            0.0,
-                            16.0,
-                          ) *
-                          4,
+                    ),
+                  ],
                 ),
-                itemCount: visible.length,
-                itemBuilder: (_, i) => CollectionTile(collection: visible[i]),
               ),
             ),
 
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
-              sliver: SliverToBoxAdapter(
-                child: CollectionMediaDump(items: media),
+            // Same draggable, expandable Collected panel as mobile.
+            if (!keyboardOpen)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: _CollectedSheet(
+                    controller: controller,
+                    closedSize: closedSize,
+                    barHeight: barHeight,
+                    media: media,
+                  ),
+                ),
               ),
-            ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
