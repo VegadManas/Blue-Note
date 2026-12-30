@@ -276,7 +276,6 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               AppHeader(
                 title: 'BlueNote',
-
                 leading: Builder(
                   builder: (context) => IconButton(
                     onPressed: () {

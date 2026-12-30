@@ -21,6 +21,8 @@ class BlueNote extends StatelessWidget {
       localizationsDelegates: const [mui.DefaultMaterialLocalizations.delegate],
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
+      builder: (context, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1, child: child!),
     );
   }
 }

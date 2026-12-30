@@ -35,7 +35,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _showDebugSwitch = false;
+  static const _showDebugSwitch = true;
 
   // Widest the content under the banner can be. Lower it for a narrower page.
   static const double _maxContentWidth = 800;

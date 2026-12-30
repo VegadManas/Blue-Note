@@ -84,8 +84,8 @@ class _AllCollectionsScreenState extends State<AllCollectionsScreen> {
   final _media = <CollectionMedia>[
     _mockMedia('s1', 'post_17', CollectionMediaType.screenshot),
     _mockMedia('s2', 'post_18', CollectionMediaType.screenshot),
-    _mockMedia('s3', 'post_19', CollectionMediaType.screenshot),
-    _mockMedia('s4', 'post_20', CollectionMediaType.screenshot),
+    _mockMedia('s3', 'post_17', CollectionMediaType.screenshot),
+    _mockMedia('s4', 'post_18', CollectionMediaType.screenshot),
     _mockMedia('v1', 'video1', CollectionMediaType.video),
     _mockMedia('v2', 'video2', CollectionMediaType.video),
     _mockMedia('v3', 'video3', CollectionMediaType.video),

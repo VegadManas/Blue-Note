@@ -39,52 +39,52 @@ class CollectionMediaDump extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _column(CollectionMediaType.screenshot),
-        const SizedBox(width: _gap),
-        _column(CollectionMediaType.video),
-        const SizedBox(width: _gap),
-        _column(CollectionMediaType.photo),
-      ],
+    return SingleChildScrollView(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _column(CollectionMediaType.screenshot),
+          const SizedBox(width: _gap),
+          _column(CollectionMediaType.video),
+          const SizedBox(width: _gap),
+          _column(CollectionMediaType.photo),
+        ],
+      ),
     );
   }
 
   Widget _column(CollectionMediaType type) {
-    final column = items.where((item) => item.type == type);
+    final columnItems = items.where((item) => item.type == type).toList();
 
     return Expanded(
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            for (final item in column)
-              Padding(
-                padding: const EdgeInsets.only(bottom: _gap),
-                child: GestureDetector(
-                  onTap: () => onItemTap?.call(item),
-                  child: AspectRatio(
-                    aspectRatio: cellAspectRatio,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        AppImage(item.imagePath),
-                        Positioned(
-                          left: 6,
-                          top: 6,
-                          child: SvgPicture.asset(
-                            _pinIcons[type]!,
-                            width: 17,
-                            height: 17,
-                          ),
-                        ),
-                      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: columnItems.map((item) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: _gap),
+            child: GestureDetector(
+              onTap: () => onItemTap?.call(item),
+              child: AspectRatio(
+                aspectRatio: cellAspectRatio,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppImage(item.imagePath),
+                    Positioned(
+                      left: 6,
+                      top: 6,
+                      child: SvgPicture.asset(
+                        _pinIcons[type]!,
+                        width: 17,
+                        height: 17,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
