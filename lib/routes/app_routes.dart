@@ -29,7 +29,7 @@ abstract class AppRoutes {
 
   static const otherProfileScreen = "/otherPorfileScreen";
 
-  static const sotryinsight = '/sotry_insight';
   static const story = '/story';
-  // delete the sotryinsight line
+  static const storysetting = '/storysetting';
+  // delete th sotryinsight line
 }

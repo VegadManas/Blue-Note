@@ -1,3 +1,7 @@
+// Story Insights panel. Works with touch and mouse, in portrait, landscape
+// and on wide screens (centred, at most 600 wide).
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:bluenote/models/story_insights.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/activity_tab.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/insights_tabs.dart';
@@ -14,7 +18,7 @@ class StoryInsightsScreen extends StatefulWidget {
   final DraggableScrollableController controller;
   final ValueChanged<StoryActivityItem>? onSendTap;
 
-  // Panel opens at 70% height.
+  // Panel opens at 80% height.
   static const double openSize = 0.80;
 
   @override
@@ -22,7 +26,7 @@ class StoryInsightsScreen extends StatefulWidget {
 }
 
 class _StoryInsightsScreenState extends State<StoryInsightsScreen> {
-  static const double _maxWidth = 520;
+  static const double _maxWidth = 600;
 
   static const _insights = StoryInsights(
     views: 201238,
@@ -89,59 +93,101 @@ class _StoryInsightsScreenState extends State<StoryInsightsScreen> {
   ];
 
   static const double _openSize = StoryInsightsScreen.openSize;
-  static const double _minLayoutHeight = 320;
+
+  // Only enough for the handle and tabs, so lists still fit in landscape.
+  static const double _minLayoutHeight = 120;
 
   DraggableScrollableController get _sheet => widget.controller;
 
   int _tab = 1;
 
+  // Dragging the handle or tab bar resizes the panel.
+  void _onDrag(DragUpdateDetails details) {
+    if (!_sheet.isAttached) return;
+    final size = _sheet.size - _sheet.pixelsToSize(details.delta.dy);
+    _sheet.jumpTo(size.clamp(0.0, _openSize));
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (!_sheet.isAttached) return;
+    final speed = details.primaryVelocity ?? 0; // negative means upwards
+    final close = speed > 300 || (speed > -300 && _sheet.size < _openSize / 2);
+    _sheet.animateTo(
+      close ? 0 : _openSize,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      controller: _sheet,
-      initialChildSize: 0,
-      minChildSize: 0,
-      maxChildSize: _openSize,
-      snap: true,
-      snapSizes: const [_openSize],
-      builder: (_, scrollController) => Material(
-        color: AppColors.offWhite,
-        clipBehavior: Clip.antiAlias,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        child: LayoutBuilder(
-          builder: (_, constraints) {
-            final height = constraints.maxHeight < _minLayoutHeight
-                ? _minLayoutHeight
-                : constraints.maxHeight;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        // Lets a mouse and trackpad drag like a finger.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context)
+              .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+          child: DraggableScrollableSheet(
+            controller: _sheet,
+            initialChildSize: 0,
+            minChildSize: 0,
+            maxChildSize: _openSize,
+            snap: true,
+            snapSizes: const [_openSize],
+            builder: (_, scrollController) => _buildPanel(scrollController),
+          ),
+        ),
+      ),
+    );
+  }
 
-            return OverflowBox(
-              alignment: Alignment.topCenter,
-              minHeight: height,
-              maxHeight: height,
-              child: Column(
-                children: [
-                  Column(children: [_buildHandle(), _buildTabs()]),
-                  Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: _maxWidth),
-                        child: PrimaryScrollController(
-                          controller: scrollController,
-                          child: _tab == 0
-                              ? const InsightsTab(data: _insights)
-                              : ActivityTab(
-                                  users: _activity,
-                                  onSendTap: widget.onSendTap,
-                                ),
-                        ),
-                      ),
+  Widget _buildPanel(ScrollController scrollController) {
+    return Material(
+      color: AppColors.offWhite,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: LayoutBuilder(
+        builder: (_, constraints) {
+          final height = constraints.maxHeight < _minLayoutHeight
+              ? _minLayoutHeight
+              : constraints.maxHeight;
+
+          return OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: height,
+            maxHeight: height,
+            child: Column(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragUpdate: _onDrag,
+                  onVerticalDragEnd: _onDragEnd,
+                  child: Column(children: [_buildHandle(), _buildTabs()]),
+                ),
+                Expanded(
+                  // Keeps content clear of notches in landscape.
+                  child: SafeArea(
+                    top: false,
+                    child: PrimaryScrollController(
+                      controller: scrollController,
+                      // Without this, desktop lists ignore the controller.
+                      automaticallyInheritForPlatforms: TargetPlatform.values
+                          .toSet(),
+                      child: _tab == 0
+                          ? const InsightsTab(data: _insights)
+                          : ActivityTab(
+                              users: _activity,
+                              onSendTap: widget.onSendTap,
+                            ),
                     ),
                   ),
-                ],
-              ),
-            );
-          },
-        ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

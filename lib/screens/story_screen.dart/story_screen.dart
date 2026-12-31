@@ -1,5 +1,6 @@
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/sotry_slide.dart';
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/story_screen.dart/story_insights_screen.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/story_alert.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/story_more_sheet.dart';
@@ -17,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
  Tap "insights" (or swipe up on the story): the panel rises from the bottom
  and the stories shrink into small cards above it. Swipe the cards to change
  story. Drag the panel down, tap X or press back to return to the full story.
+ Works in portrait, landscape and on wide screens.
 */
 // Mock data. Add or remove items: the progress bars follow the list.
 const _mockSlides = [
@@ -93,8 +95,8 @@ class _StoryScreenState extends State<StoryScreen>
     _messageFocus.addListener(() {
       if (_messageFocus.hasFocus) {
         _progress.stop();
-      } else if (_alert == null && !_insightsOpen) {
-        _progress.forward();
+      } else {
+        _resume();
       }
     });
     _sheet.addListener(_onSheetMoved);
@@ -124,17 +126,18 @@ class _StoryScreenState extends State<StoryScreen>
 
   void _previous() => _show(_index > 0 ? _index - 1 : 0);
 
+  // Plays the story only when nothing is covering it.
+  void _resume() {
+    if (_alert == null && !_insightsOpen) _progress.forward();
+  }
+
   // Pauses the story while the panel is up, and plays it again when closed.
   void _onSheetMoved() {
     if (!_sheet.isAttached) return;
     final open = _sheet.size > 0.001;
     if (open == _insightsOpen) return;
     setState(() => _insightsOpen = open);
-    if (open) {
-      _progress.stop();
-    } else if (_alert == null) {
-      _progress.forward();
-    }
+    open ? _progress.stop() : _resume();
   }
 
   void _openInsights() {
@@ -179,16 +182,7 @@ class _StoryScreenState extends State<StoryScreen>
         body: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
-              child: Column(
-                children: [
-                  _buildProgressBars(),
-                  _buildHeader(),
-                  Expanded(child: _buildStory()),
-                  _buildBottom(),
-                ],
-              ),
-            ),
+            SafeArea(child: _buildViewer()),
             SafeArea(
               child: Stack(
                 fit: StackFit.expand,
@@ -217,6 +211,31 @@ class _StoryScreenState extends State<StoryScreen>
     );
   }
 
+  // Centred on wide screens, and still fits when the height is small.
+  Widget _buildViewer() {
+    // Screen size doesn't change with the keyboard, so typing keeps focus.
+    final landscape = MediaQuery.sizeOf(context).height < 500;
+
+    return LayoutBuilder(
+      builder: (_, constraints) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: landscape ? 700 : 500),
+          child: Column(
+            children: [
+              // Hidden when the keyboard leaves very little room.
+              if (constraints.maxHeight > 220) ...[
+                _buildProgressBars(),
+                _buildHeader(),
+              ],
+              Expanded(child: _buildStory()),
+              _buildBottom(landscape),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openAlert(StoryAlert alert) {
     _messageFocus.unfocus();
     _progress.stop();
@@ -225,7 +244,7 @@ class _StoryScreenState extends State<StoryScreen>
 
   void _closeAlert() {
     setState(() => _alert = null);
-    _progress.forward();
+    _resume();
   }
 
   // Slides up from the bottom. The story waits until it is closed.
@@ -244,7 +263,7 @@ class _StoryScreenState extends State<StoryScreen>
     if (remove == true) {
       _confirmRemove();
     } else {
-      _progress.forward();
+      _resume();
     }
   }
 
@@ -397,7 +416,7 @@ class _StoryScreenState extends State<StoryScreen>
               : _next();
         },
         onLongPressStart: (_) => _progress.stop(),
-        onLongPressEnd: (_) => _progress.forward(),
+        onLongPressEnd: (_) => _resume(),
         // Swipe up: open insights.
         onVerticalDragEnd: (details) {
           if ((details.primaryVelocity ?? 0) < -300) _openInsights();
@@ -465,6 +484,7 @@ class _StoryScreenState extends State<StoryScreen>
           // 0 = panel closed, 1 = panel at its normal open height.
           final t = (size / StoryInsightsScreen.openSize).clamp(0.0, 1.0);
           final height = constraints.maxHeight * (1 - size);
+          final short = constraints.maxHeight < 500; // landscape
 
           return Opacity(
             // Fades in quickly, so the change from full screen is soft.
@@ -481,7 +501,9 @@ class _StoryScreenState extends State<StoryScreen>
                       // Padding (not top/bottom) stays safe at tiny heights.
                       Positioned.fill(
                         child: Padding(
-                          padding: EdgeInsets.only(top: 44 * t, bottom: 12 * t),
+                          padding: short
+                              ? EdgeInsets.symmetric(vertical: 4 * t)
+                              : EdgeInsets.only(top: 44 * t, bottom: 12 * t),
                           child: _buildCards(),
                         ),
                       ),
@@ -490,7 +512,8 @@ class _StoryScreenState extends State<StoryScreen>
                           left: 4,
                           top: 0,
                           child: IconButton(
-                            onPressed: () {}, // TODO: connect later
+                            onPressed: () =>
+                                Get.toNamed(AppRoutes.storysetting),
                             icon: const Icon(
                               Icons.settings_outlined,
                               color: AppColors.white,
@@ -633,54 +656,65 @@ class _StoryScreenState extends State<StoryScreen>
     );
   }
 
-  Widget _buildBottom() {
+  Widget _buildBottom(bool landscape) {
     final outline = OutlineInputBorder(
       borderRadius: BorderRadius.circular(24),
       borderSide: BorderSide(color: AppColors.white.withValues(alpha: 0.2)),
     );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Column(
-        children: [
-          TextField(
-            focusNode: _messageFocus,
-            onTapOutside: (_) => _messageFocus.unfocus(),
-            style: const TextStyle(color: AppColors.white, fontSize: 14),
-            decoration: InputDecoration(
-              hintText: 'Say something...',
-              hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
-              isDense: true,
-              enabledBorder: outline,
-              focusedBorder: outline,
-            ),
-          ),
-          const SizedBox(height: 10),
-          // The empty Expanded is the space after Activity.
-          Row(
-            children: [
-              _buildActivityButton(),
-              const Expanded(child: SizedBox()),
-              _buildAction(
-                'assets/icons/story_create_icon.svg',
-                'Create',
-                onTap: _showVideoAlert,
-              ),
-              _buildAction('assets/icons/story_boost_icon.svg', 'Boost'),
-              _buildAction(
-                'assets/icons/share.svg',
-                'Send',
-                onTap: _showShareSheet,
-              ),
-              _buildAction(
-                'assets/icons/story_more_icon.svg',
-                'More',
-                onTap: _showMoreOptions,
-              ),
-            ],
-          ),
-        ],
+    final field = TextField(
+      focusNode: _messageFocus,
+      onTapOutside: (_) => _messageFocus.unfocus(),
+      style: const TextStyle(color: AppColors.white, fontSize: 14),
+      decoration: InputDecoration(
+        hintText: 'Say something...',
+        hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
+        isDense: true,
+        enabledBorder: outline,
+        focusedBorder: outline,
       ),
+    );
+
+    final actions = [
+      _buildAction(
+        'assets/icons/story_create_icon.svg',
+        'Create',
+        onTap: _showVideoAlert,
+      ),
+      _buildAction('assets/icons/story_boost_icon.svg', 'Boost'),
+      _buildAction('assets/icons/share.svg', 'Send', onTap: _showShareSheet),
+      _buildAction(
+        'assets/icons/story_more_icon.svg',
+        'More',
+        onTap: _showMoreOptions,
+      ),
+    ];
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, landscape ? 6 : 12, 16, 8),
+      // Landscape uses one row to save height.
+      child: landscape
+          ? Row(
+              children: [
+                Expanded(child: field),
+                const SizedBox(width: 8),
+                _buildActivityButton(),
+                ...actions,
+              ],
+            )
+          : Column(
+              children: [
+                field,
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _buildActivityButton(),
+                    const Spacer(),
+                    ...actions,
+                  ],
+                ),
+              ],
+            ),
     );
   }
 
@@ -694,7 +728,7 @@ class _StoryScreenState extends State<StoryScreen>
       backgroundColor: AppColors.white.withValues(alpha: 0),
       builder: (_) => StoryShareSheet(imagePath: _slides[_index].imagePath),
     );
-    if (mounted && _alert == null) _progress.forward();
+    if (mounted) _resume();
   }
 
   // Viewer pictures with floating hearts above them, then the label.
@@ -702,7 +736,7 @@ class _StoryScreenState extends State<StoryScreen>
     return InkWell(
       onTap: _openInsights,
       child: SizedBox(
-        width: 60,
+        width: 54,
         child: Column(
           children: [
             SizedBox(
@@ -738,7 +772,7 @@ class _StoryScreenState extends State<StoryScreen>
     return InkWell(
       onTap: onTap ?? () {}, // TODO: connect later
       child: SizedBox(
-        width: 60,
+        width: 54,
         child: Column(
           children: [
             SvgPicture.asset(
