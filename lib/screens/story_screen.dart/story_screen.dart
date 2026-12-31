@@ -1,13 +1,23 @@
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/sotry_slide.dart';
-import 'package:bluenote/screens/sotry_screen/widgets/story_alert.dart';
-import 'package:bluenote/screens/sotry_screen/widgets/story_more_sheet.dart';
+import 'package:bluenote/screens/story_screen.dart/story_insights_screen.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/story_alert.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/story_more_sheet.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/story_share_sheet.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/avatar_stack.dart';
+import 'package:bluenote/widgets/floating_hearts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
+/*
+ Story viewer and Story Insights in one screen, like Instagram.
+ Tap "insights" (or swipe up on the story): the panel rises from the bottom
+ and the stories shrink into small cards above it. Swipe the cards to change
+ story. Drag the panel down, tap X or press back to return to the full story.
+*/
 // Mock data. Add or remove items: the progress bars follow the list.
 const _mockSlides = [
   StorySlide(
@@ -30,6 +40,16 @@ const _defaultTitle = 'Highlights';
 const _defaultAvatar = 'assets/images/profiles/profile_1.jpg';
 const _storyDuration = Duration(seconds: 5);
 
+// true plays the floating hearts on the Activity button, false stops them.
+const _showHeartBubbles = true;
+
+// Mock viewers shown as small pictures on the Activity button.
+const _mockViewers = [
+  'assets/images/profiles/profile_1.jpg',
+  'assets/images/profiles/profile_2.jpg',
+  'assets/images/profiles/profile_3.jpg',
+];
+
 class StoryScreen extends StatefulWidget {
   final StoryType type;
 
@@ -47,6 +67,10 @@ class _StoryScreenState extends State<StoryScreen>
   );
   final _messageFocus = FocusNode();
   int _index = 0;
+
+  // Moves the insights panel. Its size also drives the small story cards.
+  final _sheet = DraggableScrollableController();
+  bool _insightsOpen = false;
 
   // The pop-up on screen. null means no pop-up.
   StoryAlert? _alert;
@@ -69,10 +93,11 @@ class _StoryScreenState extends State<StoryScreen>
     _messageFocus.addListener(() {
       if (_messageFocus.hasFocus) {
         _progress.stop();
-      } else if (_alert == null) {
+      } else if (_alert == null && !_insightsOpen) {
         _progress.forward();
       }
     });
+    _sheet.addListener(_onSheetMoved);
     _progress.forward();
   }
 
@@ -80,6 +105,7 @@ class _StoryScreenState extends State<StoryScreen>
   void dispose() {
     _progress.dispose();
     _messageFocus.dispose();
+    _sheet.dispose();
     super.dispose();
   }
 
@@ -98,13 +124,55 @@ class _StoryScreenState extends State<StoryScreen>
 
   void _previous() => _show(_index > 0 ? _index - 1 : 0);
 
+  // Pauses the story while the panel is up, and plays it again when closed.
+  void _onSheetMoved() {
+    if (!_sheet.isAttached) return;
+    final open = _sheet.size > 0.001;
+    if (open == _insightsOpen) return;
+    setState(() => _insightsOpen = open);
+    if (open) {
+      _progress.stop();
+    } else if (_alert == null) {
+      _progress.forward();
+    }
+  }
+
+  void _openInsights() {
+    if (!_sheet.isAttached) return;
+    _progress.stop();
+    setState(() => _insightsOpen = true);
+    _messageFocus.unfocus();
+    _animateSheet(StoryInsightsScreen.openSize);
+  }
+
+  void _closeInsights() => _animateSheet(0);
+
+  void _animateSheet(double size) {
+    _sheet.animateTo(
+      size,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  // Picks a story from the small cards. It stays paused.
+  void _selectSlide(int index) {
+    setState(() => _index = index.clamp(0, _slides.length - 1));
+    _progress.reset();
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      // The phone's back button closes the pop-up first.
-      canPop: _alert == null,
+      // The phone's back button closes the pop-up or the panel first.
+      canPop: _alert == null && !_insightsOpen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _closeAlert();
+        if (didPop) return;
+        if (_alert != null) {
+          _closeAlert();
+        } else {
+          _closeInsights();
+        }
       },
       child: Scaffold(
         backgroundColor: AppColors.storyBar,
@@ -118,6 +186,18 @@ class _StoryScreenState extends State<StoryScreen>
                   _buildHeader(),
                   Expanded(child: _buildStory()),
                   _buildBottom(),
+                ],
+              ),
+            ),
+            SafeArea(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (_insightsOpen) _buildSmallStories(),
+                  StoryInsightsScreen(
+                    controller: _sheet,
+                    onSendTap: (_) => _showShareSheet(),
+                  ),
                 ],
               ),
             ),
@@ -318,50 +398,174 @@ class _StoryScreenState extends State<StoryScreen>
         },
         onLongPressStart: (_) => _progress.stop(),
         onLongPressEnd: (_) => _progress.forward(),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppImage(_slides[_index].imagePath),
-            // A 390 x 690 design area, scaled to fit any phone.
-            // Delete or add a Positioned block to change what is shown.
-            FittedBox(
-              child: SizedBox(
-                width: 390,
-                height: 690,
-                child: Stack(
-                  children: [
-                    // Sticker: only when this story has an image for it
-                    if (_slides[_index].stickerImage != null)
-                      Positioned(
-                        left: 45,
-                        top: 100,
-                        child: _buildSticker(_slides[_index].stickerImage!),
-                      ),
-                    // Golden Hour chip
-                    Positioned(right: 28, top: 446, child: _buildChip()),
-                    // Caption text
-                    const Positioned(
-                      left: 28,
-                      right: 90,
-                      top: 502,
-                      child: Text(
-                        'Your caption goes here.\nAdd a second line,\n'
-                        'or remove this block.',
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontFamily: 'monospace',
-                          fontSize: 14,
-                          height: 1.6,
+        // Swipe up: open insights.
+        onVerticalDragEnd: (details) {
+          if ((details.primaryVelocity ?? 0) < -300) _openInsights();
+        },
+        child: _buildSlide(_slides[_index]),
+      ),
+    );
+  }
+
+  // One story picture with its sticker, chip and caption.
+  // Used by the full screen story and by the small cards.
+  Widget _buildSlide(StorySlide slide) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AppImage(slide.imagePath),
+        // A 390 x 690 design area, scaled to fit any phone.
+        // Delete or add a Positioned block to change what is shown.
+        FittedBox(
+          child: SizedBox(
+            width: 390,
+            height: 690,
+            child: Stack(
+              children: [
+                // Sticker: only when this story has an image for it
+                if (slide.stickerImage != null)
+                  Positioned(
+                    left: 45,
+                    top: 100,
+                    child: _buildSticker(slide.stickerImage!),
+                  ),
+                // Golden Hour chip
+                Positioned(right: 28, top: 446, child: _buildChip()),
+                // Caption text
+                const Positioned(
+                  left: 28,
+                  right: 90,
+                  top: 502,
+                  child: Text(
+                    'Your caption goes here.\nAdd a second line,\n'
+                    'or remove this block.',
+                    style: TextStyle(
+                      color: AppColors.white,
+                      fontFamily: 'monospace',
+                      fontSize: 14,
+                      height: 1.6,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // The space above the insights panel: story cards, settings and close.
+  Widget _buildSmallStories() {
+    return LayoutBuilder(
+      builder: (_, constraints) => AnimatedBuilder(
+        animation: _sheet,
+        builder: (_, _) {
+          final size = _sheet.isAttached ? _sheet.size : 0.0;
+          // 0 = panel closed, 1 = panel at its normal open height.
+          final t = (size / StoryInsightsScreen.openSize).clamp(0.0, 1.0);
+          final height = constraints.maxHeight * (1 - size);
+
+          return Opacity(
+            // Fades in quickly, so the change from full screen is soft.
+            opacity: (size / 0.1).clamp(0.0, 1.0),
+            child: ColoredBox(
+              color: AppColors.storyBar,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  height: height,
+                  width: constraints.maxWidth,
+                  child: Stack(
+                    children: [
+                      // Padding (not top/bottom) stays safe at tiny heights.
+                      Positioned.fill(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 44 * t, bottom: 12 * t),
+                          child: _buildCards(),
                         ),
                       ),
-                    ),
-                  ],
+                      if (height > 48) ...[
+                        Positioned(
+                          left: 4,
+                          top: 0,
+                          child: IconButton(
+                            onPressed: () {}, // TODO: connect later
+                            icon: const Icon(
+                              Icons.settings_outlined,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 4,
+                          top: 0,
+                          child: IconButton(
+                            onPressed: _closeInsights,
+                            icon: const Icon(
+                              Icons.close,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+
+  // The chosen story in the middle, its neighbours on the sides.
+  Widget _buildCards() {
+    return LayoutBuilder(
+      builder: (_, area) {
+        var height = area.maxHeight;
+        var width = height * 390 / 690;
+        if (width > area.maxWidth) {
+          width = area.maxWidth;
+          height = width * 690 / 390;
+        }
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // Swipe left: next story. Swipe right: previous story.
+          onHorizontalDragEnd: (details) {
+            final speed = details.primaryVelocity ?? 0;
+            if (speed < -100) _selectSlide(_index + 1);
+            if (speed > 100) _selectSlide(_index - 1);
+          },
+          // Slides the cards smoothly when the chosen story changes.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: _index.toDouble()),
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            builder: (_, page, _) => Stack(
+              children: [
+                for (var i = 0; i < _slides.length; i++)
+                  Positioned(
+                    left:
+                        (area.maxWidth - width) / 2 + (i - page) * (width + 12),
+                    top: (area.maxHeight - height) / 2,
+                    width: width,
+                    height: height,
+                    child: GestureDetector(
+                      onTap: () => _selectSlide(i),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: _buildSlide(_slides[i]),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -455,7 +659,7 @@ class _StoryScreenState extends State<StoryScreen>
           // The empty Expanded is the space after Activity.
           Row(
             children: [
-              _buildAction('assets/icons/story_activity_icon.svg', 'Activity'),
+              _buildActivityButton(),
               const Expanded(child: SizedBox()),
               _buildAction(
                 'assets/icons/story_create_icon.svg',
@@ -463,7 +667,11 @@ class _StoryScreenState extends State<StoryScreen>
                 onTap: _showVideoAlert,
               ),
               _buildAction('assets/icons/story_boost_icon.svg', 'Boost'),
-              _buildAction('assets/icons/share.svg', 'Send'),
+              _buildAction(
+                'assets/icons/share.svg',
+                'Send',
+                onTap: _showShareSheet,
+              ),
               _buildAction(
                 'assets/icons/story_more_icon.svg',
                 'More',
@@ -472,6 +680,56 @@ class _StoryScreenState extends State<StoryScreen>
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  // People list and Share. The story waits until it is closed.
+  Future<void> _showShareSheet() async {
+    _messageFocus.unfocus();
+    _progress.stop();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.white.withValues(alpha: 0),
+      builder: (_) => StoryShareSheet(imagePath: _slides[_index].imagePath),
+    );
+    if (mounted && _alert == null) _progress.forward();
+  }
+
+  // Viewer pictures with floating hearts above them, then the label.
+  Widget _buildActivityButton() {
+    return InkWell(
+      onTap: _openInsights,
+      child: SizedBox(
+        width: 60,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 22,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: const [
+                  AvatarStack(avatars: _mockViewers, size: 22, overlap: 14),
+                  Positioned(
+                    bottom: 18,
+                    child: FloatingHearts(
+                      enabled: _showHeartBubbles,
+                      width: 36,
+                      height: 44,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'insights',
+              style: TextStyle(color: AppColors.white, fontSize: 12),
+            ),
+          ],
+        ),
       ),
     );
   }

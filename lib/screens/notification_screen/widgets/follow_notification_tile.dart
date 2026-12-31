@@ -12,6 +12,7 @@ import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_card.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/gradient_pill_button.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,9 +82,11 @@ class FollowNotificationTile extends StatelessWidget {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {}, // Absorb the tap without performing any action.
-            child: NotificationActionButton(
+            child: GradientPillButton(
               label: _isRequest ? 'Accept' : 'Follow Back',
-              onTap: null,
+              height: 26 * s,
+              fontSize: 12 * s,
+              horizontalPadding: 12 * s,
             ),
           ),
         ],

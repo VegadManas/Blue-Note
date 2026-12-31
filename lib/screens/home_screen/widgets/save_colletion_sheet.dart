@@ -49,7 +49,7 @@ class _SaveCollectionSheet extends StatefulWidget {
 }
 
 class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
-  late String _selectedId = widget.selectedId;
+  late final String _selectedId = widget.selectedId;
 
   // Snackbar throttling.
   DateTime? _lastSnackbarTime;

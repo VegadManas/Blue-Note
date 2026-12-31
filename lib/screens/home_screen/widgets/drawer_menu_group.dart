@@ -84,7 +84,14 @@ class _MenuRow extends StatelessWidget {
       case DrawerItemStyle.danger:
         return Icon(Icons.logout, size: 22, color: _textColor);
       case DrawerItemStyle.normal:
-        return SvgPicture.asset(item.iconPath, width: 22, height: 22);
+        return SvgPicture.asset(
+          item.iconPath,
+          width: 22,
+          height: 22,
+          colorFilter: item.title == 'Creator Center'
+              ? const ColorFilter.mode(Colors.black, BlendMode.srcIn)
+              : null,
+        );
     }
   }
 

@@ -37,6 +37,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   get: ^4.7.3
   flutter_svg: ^2.6.0
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +76,7 @@ flutter:
    - assets/icons/drawers_icons/
    - assets/icons/message_screen_icons/
    - assets/icons/edit_profile_screen_icons/
+   - assets/icons/share_icons/
 
 
   # An image asset can refer to one or more resolution-specific "variants", see

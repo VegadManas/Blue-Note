@@ -11,6 +11,7 @@ import 'package:bluenote/models/notification_item.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_card.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/gradient_pill_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 TextStyle _bodyStyle(double s) =>
@@ -95,7 +96,13 @@ class CommentNotificationTile extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 8 * s),
-                    NotificationActionButton(label: 'Reply', onTap: onReplyTap),
+                    GradientPillButton(
+                      label: 'Reply',
+                      onTap: onReplyTap,
+                      height: 26 * s,
+                      fontSize: 12 * s,
+                      horizontalPadding: 12 * s,
+                    ),
                   ],
                 ),
               ],
