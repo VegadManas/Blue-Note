@@ -1,9 +1,9 @@
 /*
- Shows an image from either an asset path or a network URL, depending on the
- string. Shared so every screen can switch from local images to API images
- without code changes. A grey placeholder is shown if loading fails.
+ Shows an image from an asset, network URL or local device file.
+ A grey placeholder is shown if loading fails.
 */
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/local_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppImage extends StatelessWidget {
@@ -14,25 +14,14 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNetwork = path.startsWith('http');
-
-    return isNetwork
-        ? Image.network(
-            path,
-            fit: fit,
-            errorBuilder: (_, error, _) {
-              debugPrint('Image failed: $path -> $error');
-              return const _Placeholder();
-            },
-          )
-        : Image.asset(
-            path,
-            fit: fit,
-            errorBuilder: (_, error, _) {
-              debugPrint('Image failed: $path -> $error');
-              return const _Placeholder();
-            },
-          );
+    return Image(
+      image: imageProviderFor(path),
+      fit: fit,
+      errorBuilder: (_, error, _) {
+        debugPrint('Image failed: $path -> $error');
+        return const _Placeholder();
+      },
+    );
   }
 }
 

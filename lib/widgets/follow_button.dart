@@ -17,37 +17,34 @@ class FollowButton extends StatelessWidget {
   final double fontSize;
   final double horizontalPadding;
 
+  static const _gradient = LinearGradient(
+    colors: [AppColors.primary, AppColors.primary2],
+  );
+
   @override
   Widget build(BuildContext context) {
-    const gradient = LinearGradient(
-      colors: [AppColors.primary, AppColors.primary2],
-    );
-
     return GestureDetector(
       onTap: onTap,
+      // The whole button is tappable, also the see-through part.
+      behavior: HitTestBehavior.opaque,
       child: isFollowing
-          ? Container(
-              height: height,
-              padding: const EdgeInsets.all(1.3),
-              decoration: BoxDecoration(
-                gradient: gradient,
-                borderRadius: BorderRadius.circular(height / 2),
-              ),
+          ? CustomPaint(
+              // Draws only the border, so the inside stays transparent.
+              painter: const _GradientBorderPainter(_gradient),
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(height / 2),
+                height: height,
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding + 1.3,
                 ),
+                alignment: Alignment.center,
                 child: ShaderMask(
-                  shaderCallback: (bounds) => gradient.createShader(bounds),
+                  shaderCallback: (bounds) => _gradient.createShader(bounds),
                   child: Text(
                     'Following',
                     textScaler: MediaQuery.textScalerOf(context)
                         .clamp(maxScaleFactor: 1.3),
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.white,
                       fontSize: fontSize,
                       fontWeight: FontWeight.w600,
                     ),
@@ -60,7 +57,7 @@ class FollowButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: gradient,
+                gradient: _gradient,
                 borderRadius: BorderRadius.circular(height / 2),
               ),
               child: Text(
@@ -76,4 +73,34 @@ class FollowButton extends StatelessWidget {
             ),
     );
   }
+}
+
+// A pill-shaped outline filled with a gradient.
+class _GradientBorderPainter extends CustomPainter {
+  const _GradientBorderPainter(this.gradient);
+
+  final Gradient gradient;
+
+  static const double _width = 1.3;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _width
+      ..shader = gradient.createShader(rect);
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        rect.deflate(_width / 2),
+        Radius.circular(size.height / 2),
+      ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GradientBorderPainter oldDelegate) =>
+      oldDelegate.gradient != gradient;
 }

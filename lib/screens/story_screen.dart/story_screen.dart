@@ -4,11 +4,11 @@ import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/story_screen.dart/story_insights_screen.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/story_alert.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/story_more_sheet.dart';
-import 'package:bluenote/screens/story_screen.dart/widgets/story_share_sheet.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:bluenote/widgets/avatar_stack.dart';
 import 'package:bluenote/widgets/floating_hearts.dart';
+import 'package:bluenote/widgets/story_share_sheet.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -722,12 +722,7 @@ class _StoryScreenState extends State<StoryScreen>
   Future<void> _showShareSheet() async {
     _messageFocus.unfocus();
     _progress.stop();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.white.withValues(alpha: 0),
-      builder: (_) => StoryShareSheet(imagePath: _slides[_index].imagePath),
-    );
+    await showShareSheet(context, _slides[_index].imagePath);
     if (mounted) _resume();
   }
 

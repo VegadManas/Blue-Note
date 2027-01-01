@@ -57,7 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     userId: '9482014',
     location: 'Tokyo',
     bio: 'Visual notes, quiet matcha mornings, and 35mm film walks around Shibuya.',
-    avatarImage: 'assets/images/posts/post_14.jpg',
+    avatarImage: 'assets/images/profiles/profile_6.jpg',
     coverImage: 'assets/images/posts/background_banner.png',
     followingCount: 142,
     followersCount: 1800,

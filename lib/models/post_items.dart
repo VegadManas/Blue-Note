@@ -5,6 +5,8 @@
  profileImage and postImage can be an asset path or an http(s) URL.
  Optional fields (all have defaults, so older posts keep working):
  repostCount, shareCount -> numbers next to the repost and share icons
+ favoriteCount           -> number under the star on the detail screen
+ hashtags                -> shown under the caption on the detail screen
  isFollowing             -> shows "Following" instead of "Follow"
  isVideo                 -> shows a play button on the image
  songTitle               -> shows a song chip on the image (null = no song)
@@ -25,6 +27,8 @@ class PostItem {
     required this.commentText,
     this.repostCount = 0,
     this.shareCount = 0,
+    this.favoriteCount = 0,
+    this.hashtags = const [],
     this.isLiked = false,
     this.isFavorite = false,
     this.isFollowing = false,
@@ -45,6 +49,8 @@ class PostItem {
   final String commentText;
   final int repostCount;
   final int shareCount;
+  final int favoriteCount;
+  final List<String> hashtags;
   final bool isLiked;
   final bool isFavorite;
   final bool isFollowing;
