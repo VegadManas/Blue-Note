@@ -6,9 +6,12 @@
  content with a dark fade, otherwise a plain gradient is used. It draws
  behind the status bar, so it adds the top safe area itself. Everything comes
  from ProfileData, every button has a callback.
+ Tapping the picture calls onAvatarTap (opens the story), tapping the "+"
+ badge calls onAddPhotoTap.
  isOwnProfile (default true) switches the buttons: false is another user's
- profile, which has no Change Background and no Edit Profile and shows a
- Following / Message row instead (onFollowTap, onMessageTap, isFollowing).
+ profile, which has no "+" badge, no Change Background and no Edit Profile and
+ shows a Following / Message row instead (onFollowTap, onMessageTap,
+ isFollowing).
 */
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/routes/app_routes.dart';
@@ -26,6 +29,7 @@ class ProfileHeader extends StatelessWidget {
     this.onMenuTap,
     this.onShareTap,
     this.onChangeBackgroundTap,
+    this.onAvatarTap,
     this.onAddPhotoTap,
     this.onEditProfileTap,
     this.isOwnProfile = true,
@@ -38,6 +42,7 @@ class ProfileHeader extends StatelessWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onShareTap;
   final VoidCallback? onChangeBackgroundTap;
+  final VoidCallback? onAvatarTap;
   final VoidCallback? onAddPhotoTap;
   final VoidCallback? onEditProfileTap;
   final bool isOwnProfile;
@@ -249,47 +254,56 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
+  // The round picture opens the story, the "+" badge adds a photo.
+  Widget _buildAvatar() {
+    return SizedBox(
+      width: 84,
+      height: 84,
+      child: Stack(
+        children: [
+          GestureDetector(
+            onTap: onAvatarTap,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.white, width: 3),
+              ),
+              child: ClipOval(child: AppImage(profile.avatarImage)),
+            ),
+          ),
+          if (isOwnProfile)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: GestureDetector(
+                onTap: onAddPhotoTap,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.white, width: 2),
+                  ),
+                  child: const Icon(
+                    Icons.add,
+                    size: 18,
+                    color: AppColors.button,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildProfileRow({Widget? nameAction}) {
     return Row(
       children: [
-        GestureDetector(
-          onTap: onAddPhotoTap,
-          child: SizedBox(
-            width: 84,
-            height: 84,
-            child: Stack(
-              children: [
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white, width: 3),
-                  ),
-                  child: ClipOval(child: AppImage(profile.avatarImage)),
-                ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.white, width: 2),
-                    ),
-                    child: const Icon(
-                      Icons.add,
-                      size: 18,
-                      color: AppColors.button,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _buildAvatar(),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

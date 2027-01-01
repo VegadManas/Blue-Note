@@ -4,6 +4,9 @@
   Change Background), ProfileHighlightsRow (showNewButton: false),
   PinnedBoardsSection, ProfileTabs and ProfileMediaGrid.
 
+  Opened from a story, it shows that person's name and picture. Tapping a
+  highlight opens their story.
+
   The menu button uses ProfileHeader's onMenuTap callback and opens
   the existing AppDrawer.
   */
@@ -12,15 +15,18 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/profile_data.dart';
+import 'package:bluenote/models/story_item.dart';
+import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart' show mockStories;
 import 'package:bluenote/screens/home_screen/widgets/app_drawer.dart';
+import 'package:bluenote/screens/profile_screen_me/all_boards_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/pinned_boards_section.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_header.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_highlights.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_media_grid.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_tabs.dart';
-import 'package:bluenote/screens/profile_screen_me/all_boards_screen.dart';
-import 'package:get/get.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OtherUserProfileScreen extends StatefulWidget {
@@ -31,6 +37,7 @@ class OtherUserProfileScreen extends StatefulWidget {
 }
 
 class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
+  // Mock details. Name and picture come from the story list.
   static const _profile = ProfileData(
     name: 'Linnea',
     userId: '9482014',
@@ -126,6 +133,52 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
   bool _isFollowing = false;
   ProfileTab _selectedTab = ProfileTab.posts;
 
+  // The person shown: same name and picture as their story.
+  late final ProfileData _user = _readUser();
+
+  ProfileData _readUser() {
+    return ProfileData(
+      name: _story.label,
+      avatarImage: _story.imagePath,
+      userId: _profile.userId,
+      location: _profile.location,
+      bio: _profile.bio,
+      coverImage: _profile.coverImage,
+      followingCount: _profile.followingCount,
+      followersCount: _profile.followersCount,
+      likesCount: _profile.likesCount,
+      postCount: _profile.postCount,
+    );
+  }
+
+  // The story you came from, otherwise Naruto from the home list.
+  late final StoryItem _story = Get.arguments is StoryItem
+      ? Get.arguments as StoryItem
+      : mockStories[1];
+
+  // Tapping the profile picture.
+  void _openUserStory() {
+    // Already came from their story: just go back to it.
+    if (Get.previousRoute == AppRoutes.story) {
+      Get.back();
+      return;
+    }
+    Get.toNamed(AppRoutes.story, arguments: _story);
+  }
+
+  // Opens this person's story with the tapped highlight.
+  void _openStory(ProfileHighlight item) {
+    Get.toNamed(
+      AppRoutes.story,
+      arguments: StoryItem(
+        label: _user.name,
+        // The round picture in the story header.
+        imagePath: _story.imagePath,
+        additionalImagePaths: [item.imagePath],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
@@ -143,8 +196,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
               SliverToBoxAdapter(
                 child: Builder(
                   builder: (context) => ProfileHeader(
-                    profile: _profile,
+                    profile: _user,
                     isOwnProfile: false,
+                    onAvatarTap: _openUserStory,
                     isFollowing: _isFollowing,
                     onFollowTap: () =>
                         setState(() => _isFollowing = !_isFollowing),
@@ -152,20 +206,19 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                   ),
                 ),
               ),
-
               SliverPadding(
                 padding: EdgeInsets.symmetric(
                   horizontal: isDesktop ? constraints.maxWidth * 0.1 : 0,
                 ),
                 sliver: SliverMainAxisGroup(
                   slivers: [
-                    const SliverToBoxAdapter(
+                    SliverToBoxAdapter(
                       child: ProfileHighlightsRow(
                         highlights: _highlights,
                         showNewButton: false,
+                        onHighlightTap: _openStory,
                       ),
                     ),
-
                     SliverToBoxAdapter(
                       child: PinnedBoardsSection(
                         boards: _boards,
@@ -177,7 +230,6 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                         },
                       ),
                     ),
-
                     SliverToBoxAdapter(
                       child: ProfileTabs(
                         selected: _selectedTab,
@@ -185,9 +237,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                         onSelected: (tab) => setState(() => _selectedTab = tab),
                       ),
                     ),
-
                     ProfileMediaGrid(items: _tabItems),
-
                     const SliverToBoxAdapter(child: SizedBox(height: 24)),
                   ],
                 ),

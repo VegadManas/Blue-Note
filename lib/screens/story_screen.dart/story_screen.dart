@@ -1,7 +1,15 @@
+import 'package:bluenote/models/highlight_store.dart';
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/sotry_slide.dart';
+import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/story_screen.dart/new_highlight_screen.dart'
+    hide HighlightStore;
 import 'package:bluenote/screens/story_screen.dart/story_insights_screen.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/my_story_more_sheet.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/my_story_view.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/other_story_more_sheet.dart';
+import 'package:bluenote/screens/story_screen.dart/widgets/other_story_view.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/story_alert.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/story_more_sheet.dart';
 import 'package:bluenote/theme/app_colors.dart';
@@ -9,7 +17,9 @@ import 'package:bluenote/widgets/app_image.dart';
 import 'package:bluenote/widgets/avatar_stack.dart';
 import 'package:bluenote/widgets/floating_hearts.dart';
 import 'package:bluenote/widgets/story_share_sheet.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +46,18 @@ const _mockSlides = [
     date: '26 November 2026',
     stickerImage: 'assets/images/posts/post_12.jpg',
   ),
+];
+
+// Open your own story with:
+// Get.toNamed(AppRoutes.story, arguments: myStoryArgument);
+const myStoryArgument = 'myStory';
+
+// Your own story. Add more items to get more progress bars.
+const _mySlides = [
+  StorySlide(imagePath: 'assets/images/posts/post_1.jpg', date: '1h'),
+  StorySlide(imagePath: 'assets/images/posts/post_2.jpg', date: '1h'),
+  StorySlide(imagePath: 'assets/images/posts/post_4.jpg', date: '1h'),
+  StorySlide(imagePath: 'assets/images/posts/post_7.jpg', date: '1h'),
 ];
 
 const _defaultTitle = 'Highlights';
@@ -77,8 +99,41 @@ class _StoryScreenState extends State<StoryScreen>
   // The pop-up on screen. null means no pop-up.
   StoryAlert? _alert;
 
-  // A copy of the mock list, so a story can be removed.
-  final _slides = List.of(_mockSlides);
+  // The story tapped on the home screen. null when opened another way.
+  final StoryItem? _item = Get.arguments is StoryItem
+      ? Get.arguments as StoryItem
+      : null;
+
+  // The three views: your story, someone else's story, or a highlight.
+  late final bool _isMine =
+      _item?.status == StoryStatus.add || Get.arguments == myStoryArgument;
+  late final bool _isOther = _item != null && !_isMine;
+
+  late final List<StorySlide> _slides = _createSlides();
+
+  // Used by the other person's view.
+  final _message = TextEditingController();
+  final _liked = <int>{};
+  bool _muted = false;
+  List<StorySlide> _createSlides() {
+    final item = _item;
+
+    // A highlight opened from the profile shows its own stories.
+    final highlight = _highlight;
+    if (highlight != null) {
+      return List.of(HighlightStore.storiesOf(highlight));
+    }
+
+    if (item == null) {
+      return List.of(_isMine ? _mySlides : _mockSlides);
+    }
+
+    // Use all story images, including the first image.
+    return [
+      for (final path in item.allImages)
+        StorySlide(imagePath: path, date: '2h'),
+    ];
+  }
 
   // The tapped highlight, sent from the profile screen.
   final ProfileHighlight? _highlight = Get.arguments is ProfileHighlight
@@ -107,6 +162,7 @@ class _StoryScreenState extends State<StoryScreen>
   void dispose() {
     _progress.dispose();
     _messageFocus.dispose();
+    _message.dispose();
     _sheet.dispose();
     super.dispose();
   }
@@ -182,7 +238,13 @@ class _StoryScreenState extends State<StoryScreen>
         body: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(child: _buildViewer()),
+            SafeArea(
+              child: _isMine
+                  ? _buildMyStory()
+                  : _isOther
+                  ? _buildOtherStory()
+                  : _buildViewer(),
+            ),
             SafeArea(
               child: Stack(
                 fit: StackFit.expand,
@@ -236,6 +298,214 @@ class _StoryScreenState extends State<StoryScreen>
     );
   }
 
+  // Your story: same progress bars, gestures and insights panel.
+  Widget _buildMyStory() {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: MyStoryView(
+          progressBars: _buildProgressBars(),
+          story: _buildStory(),
+          avatar: _defaultAvatar,
+          viewers: _mockViewers,
+          onNameTap: _openMyProfile,
+          onClose: Get.back,
+          onSeenByTap: _openInsights,
+          onHighlight: _addToHighlight,
+          onShare: _showShareSheet,
+          onMore: _showMyStoryOptions,
+        ),
+      ),
+    );
+  }
+
+  void _openMyProfile() {
+    // TODO: add your profile route here.
+  }
+
+  // Opens New highlight. The story waits until it is closed.
+  Future<void> _addToHighlight() async {
+    _progress.stop();
+    await Get.to(
+      () => NewHighlightScreen(stories: List.of(_slides), current: _index),
+    );
+    if (mounted) _resume();
+  }
+
+  // The "More" menu of your story.
+  Future<void> _showMyStoryOptions() async {
+    _progress.stop();
+    final action = await showModalBottomSheet<MyStoryAction>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 500),
+      builder: (_) => MyStoryMoreSheet(image: _slides[_index].imagePath),
+    );
+    if (!mounted) return;
+
+    switch (action) {
+      case MyStoryAction.delete:
+        _confirmDelete(); // stays paused until answered
+        return;
+      case MyStoryAction.send:
+        await _showShareSheet();
+        return;
+      case MyStoryAction.settings:
+        await Get.toNamed(AppRoutes.storysetting);
+      case MyStoryAction.save:
+        await _savePhoto();
+      case MyStoryAction.shareAsPost:
+        break; // TODO: add the create post route.
+      case MyStoryAction.mention:
+        break; // TODO: add the mention screen.
+      case null:
+        break;
+    }
+    if (mounted) _resume();
+  }
+
+  // Saves the story picture to the phone's gallery.
+  Future<void> _savePhoto() async {
+    var message = 'Photo saved';
+    try {
+      final data = await rootBundle.load(_slides[_index].imagePath);
+      await Gal.putImageBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      );
+    } catch (error) {
+      debugPrint('Save failed: $error');
+      message = "Couldn't save the photo";
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  void _confirmDelete() {
+    _openAlert(
+      StoryAlert(
+        title: 'Delete story?',
+        message: 'This story will be removed and no one can see it.',
+        actionText: 'Delete',
+        cancelText: 'Cancel',
+        actionColor: AppColors.danger,
+        onResult: (delete) {
+          if (delete) {
+            // No story left: close the screen.
+            if (_slides.length == 1) {
+              Navigator.of(context).pop();
+              return;
+            }
+            setState(() {
+              _slides.removeAt(_index);
+              if (_index >= _slides.length) _index = _slides.length - 1;
+            });
+            _progress.reset();
+          }
+          _closeAlert();
+        },
+      ),
+    );
+  }
+
+  // Someone else's story.
+  Widget _buildOtherStory() {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: OtherStoryView(
+          progressBars: _buildProgressBars(),
+          story: _buildStory(),
+          name: _item!.label,
+          avatar: _item.imagePath,
+          liked: _liked.contains(_index),
+          messageFocus: _messageFocus,
+          messageController: _message,
+          onProfileTap: _openOtherProfile,
+          onClose: Get.back,
+          onSend: _sendMessage,
+          onLike: _toggleLike,
+          onShare: _showShareSheet,
+          onMore: _showOtherStoryOptions,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openOtherProfile() async {
+    _messageFocus.unfocus();
+    _progress.stop();
+    // Came from that profile: go back instead of opening it twice.
+    if (Get.previousRoute == AppRoutes.otherProfileScreen) {
+      Get.back();
+      return;
+    }
+    await Get.toNamed(AppRoutes.otherProfileScreen, arguments: _item);
+    if (mounted) _resume();
+  }
+
+  void _toggleLike() {
+    setState(() {
+      if (!_liked.remove(_index)) _liked.add(_index);
+    });
+  }
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _sendMessage(String text) {
+    if (text.trim().isEmpty) return;
+    _message.clear();
+    _messageFocus.unfocus();
+    _showMessage('Message sent'); // TODO: send with the API.
+  }
+
+  Future<void> _showOtherStoryOptions() async {
+    _messageFocus.unfocus();
+    _progress.stop();
+    final result = await showModalBottomSheet<(OtherStoryAction, String?)>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 500),
+      builder: (_) => OtherStoryMoreSheet(
+        name: _item!.label,
+        avatar: _item.imagePath,
+        muted: _muted,
+      ),
+    );
+    if (!mounted) return;
+
+    switch (result?.$1) {
+      case OtherStoryAction.copyLink:
+        // TODO: use the real story link.
+        await Clipboard.setData(
+          const ClipboardData(text: 'https://example.com/story'),
+        );
+        if (mounted) _showMessage('Link copied');
+      case OtherStoryAction.share:
+        await _showShareSheet();
+        return;
+      case OtherStoryAction.mute:
+        setState(() => _muted = !_muted);
+        // TODO: set the song player's volume here.
+        _showMessage(_muted ? 'Story sound muted' : 'Story sound on');
+      case OtherStoryAction.sendTo:
+        _showMessage('Sent to ${result?.$2}');
+      case OtherStoryAction.about:
+        await _openOtherProfile();
+        return;
+      case OtherStoryAction.report:
+        _showMessage('Story reported'); // TODO: add the report screen.
+      case null:
+        break;
+    }
+    if (mounted) _resume();
+  }
+
   void _openAlert(StoryAlert alert) {
     _messageFocus.unfocus();
     _progress.stop();
@@ -280,6 +550,10 @@ class _StoryScreenState extends State<StoryScreen>
         actionColor: AppColors.danger,
         onResult: (remove) {
           if (remove) {
+            final highlight = _highlight;
+            if (highlight != null) {
+              HighlightStore.removeAt(highlight, _index);
+            }
             // No story left: close the screen.
             if (_slides.length == 1) {
               Navigator.of(context).pop();
@@ -355,7 +629,9 @@ class _StoryScreenState extends State<StoryScreen>
           ClipOval(
             child: SizedBox.square(
               dimension: 36,
-              child: AppImage(_highlight?.imagePath ?? _defaultAvatar),
+              child: AppImage(
+                _item?.imagePath ?? _highlight?.imagePath ?? _defaultAvatar,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -419,7 +695,10 @@ class _StoryScreenState extends State<StoryScreen>
         onLongPressEnd: (_) => _resume(),
         // Swipe up: open insights.
         onVerticalDragEnd: (details) {
-          if ((details.primaryVelocity ?? 0) < -300) _openInsights();
+          // Insights are private, so not on other people's stories.
+          if (!_isOther && (details.primaryVelocity ?? 0) < -300) {
+            _openInsights();
+          }
         },
         child: _buildSlide(_slides[_index]),
       ),
@@ -429,6 +708,12 @@ class _StoryScreenState extends State<StoryScreen>
   // One story picture with its sticker, chip and caption.
   // Used by the full screen story and by the small cards.
   Widget _buildSlide(StorySlide slide) {
+    if (_isMine || _isOther) {
+      return SizedBox.expand(
+        child: Image.asset(slide.imagePath, fit: BoxFit.cover),
+      );
+    }
+
     return Stack(
       fit: StackFit.expand,
       children: [

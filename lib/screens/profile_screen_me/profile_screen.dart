@@ -13,6 +13,7 @@
 */
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/profile_data.dart';
+import 'package:bluenote/models/highlight_store.dart';
 import 'package:bluenote/models/suggested_creator.dart';
 import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
@@ -23,6 +24,7 @@ import 'package:bluenote/screens/profile_screen_me/widgets/profile_header.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_highlights.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_media_grid.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_tabs.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart' show mockStories;
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,24 +88,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       name: 'Milo Creates',
       subtitle: 'Desk & Audio',
       hasStory: false,
-    ),
-  ];
-
-  static const _mockHighlights = [
-    ProfileHighlight(
-      id: '1',
-      label: 'Designs',
-      imagePath: 'assets/images/posts/video1.jpg',
-    ),
-    ProfileHighlight(
-      id: '2',
-      label: 'Clothes',
-      imagePath: 'assets/images/posts/video2.jpg',
-    ),
-    ProfileHighlight(
-      id: '3',
-      label: 'home',
-      imagePath: 'assets/images/posts/post_15.jpg',
     ),
   ];
 
@@ -198,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   List<ProfileHighlight> get _highlights =>
-      _isEstablished ? _mockHighlights : const [];
+      _isEstablished ? _highlights : const [];
   List<PinnedBoard> get _boards => _isEstablished ? _mockBoards : const [];
   List<ProfileMedia> get _posts => _isEstablished ? _mockPosts : const [];
   List<CollectionItem> get _collections =>
@@ -223,6 +207,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ProfileHeader(
                 profile: _profile,
                 onMenuTap: () => Scaffold.of(context).openDrawer(),
+                onAvatarTap: () =>
+                    Get.toNamed(AppRoutes.story, arguments: mockStories[0]),
                 onEditProfileTap: _editProfile,
               ),
             ),
@@ -235,10 +221,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               sliver: SliverMainAxisGroup(
                 slivers: [
                   SliverToBoxAdapter(
-                    child: ProfileHighlightsRow(
-                      highlights: _highlights,
-                      onHighlightTap: (item) =>
-                          Get.toNamed(AppRoutes.story, arguments: item),
+                    child: ValueListenableBuilder(
+                      valueListenable: HighlightStore.folders,
+                      builder: (_, folders, _) => ProfileHighlightsRow(
+                        highlights: _isEstablished ? folders : const [],
+                        onHighlightTap: (item) =>
+                            Get.toNamed(AppRoutes.story, arguments: item),
+                      ),
                     ),
                   ),
                   SliverToBoxAdapter(

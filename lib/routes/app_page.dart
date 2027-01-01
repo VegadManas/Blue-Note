@@ -13,6 +13,7 @@ import 'package:bluenote/screens/profile_screen_me/all_collection_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/create_collection_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/create_new_board_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/edit_profile_screen.dart';
+import 'package:bluenote/screens/profile_screen_me/profile_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/share_profie_screen.dart';
 import 'package:bluenote/screens/profile_screen_me/change_background_screen.dart';
 import 'package:bluenote/screens/reels_post_screen/reels_post_screen.dart';
@@ -74,5 +75,6 @@ class AppPages {
       page: () => const StorySettingsScreen(),
     ),
     GetPage(name: AppRoutes.reelspost, page: () => ReelsPostScreen()),
+    GetPage(name: AppRoutes.mineprofile, page: () => ProfileScreen()),
   ];
 }

@@ -20,6 +20,7 @@ abstract class AppRoutes {
   static const editprofile = '/editprofile';
   static const shareprofile = '/shareprofile';
   static const chagneback = '/chagneback';
+  static const mineprofile = '/mineprofile';
 
   static const allboard = "/allboard";
   static const createboard = '/createboard';

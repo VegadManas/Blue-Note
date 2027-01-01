@@ -33,6 +33,36 @@ import 'package:bluenote/widgets/app_header.dart';
 
 import '../../routes/app_routes.dart';
 
+const mockStories = [
+  StoryItem(
+    label: 'Your Story',
+    imagePath: 'assets/images/profiles/profile_6.jpg',
+    additionalImagePaths: [
+      'assets/images/stories/story_2.png',
+      'assets/images/stories/story_3.png',
+      'assets/images/stories/story_4.png',
+    ],
+    status: StoryStatus.add,
+  ),
+  StoryItem(label: 'Naruto', imagePath: 'assets/images/stories/story_2.png'),
+  StoryItem(label: 'Mikasa', imagePath: 'assets/images/stories/story_3.png'),
+  StoryItem(
+    label: 'Gojo',
+    imagePath: 'assets/images/stories/story_4.png',
+    status: StoryStatus.live,
+  ),
+  StoryItem(
+    label: 'Nezuko',
+    imagePath: 'assets/images/stories/story_5.png',
+    status: StoryStatus.follow,
+  ),
+  StoryItem(
+    label: 'Luffy',
+    imagePath: 'assets/images/stories/story_6.png',
+    status: StoryStatus.follow,
+  ),
+];
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -60,36 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'Music',
   ];
 
-  static const _stories = [
-    StoryItem(
-      label: 'Your Story',
-      imagePath: 'assets/images/stories/story_1.png',
-      status: StoryStatus.add,
-    ),
-    StoryItem(
-      label: 'Your Story',
-      imagePath: 'assets/images/stories/story_2.png',
-    ),
-    StoryItem(
-      label: 'Your Story',
-      imagePath: 'assets/images/stories/story_3.png',
-    ),
-    StoryItem(
-      label: 'Your Story',
-      imagePath: 'assets/images/stories/story_4.png',
-      status: StoryStatus.live,
-    ),
-    StoryItem(
-      label: 'Your Story',
-      imagePath: 'assets/images/stories/story_5.png',
-      status: StoryStatus.follow,
-    ),
-    StoryItem(
-      label: 'Your Story',
-      imagePath: 'assets/images/stories/story_6.png',
-      status: StoryStatus.follow,
-    ),
-  ];
+  // Mock data. Replace with the API list later.
 
   static const _posts = [
     PostItem(
@@ -541,7 +542,11 @@ class _HomeScreenState extends State<HomeScreen> {
         isWide ? Center(child: SizedBox(width: 400, child: child)) : child;
 
     final items = <Widget>[
-      StoriesSection(stories: _stories, visibleCount: isWide ? 6 : 4),
+      StoriesSection(
+        stories: mockStories,
+        visibleCount: isWide ? 6 : 4,
+        onStoryTap: (story) => Get.toNamed(AppRoutes.story, arguments: story),
+      ),
       for (var i = 0; i < _posts.length; i++) ...[
         // The keys keep likes and follows in place when a block is hidden.
         KeyedSubtree(
