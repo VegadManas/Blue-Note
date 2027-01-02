@@ -1,4 +1,6 @@
 import 'package:bluenote/models/notification_item.dart';
+import 'package:bluenote/models/post_items.dart';
+import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_card.dart';
 import 'package:bluenote/screens/notification_screen/widgets/notification_tile.dart';
 import 'package:bluenote/theme/app_colors.dart';
@@ -45,6 +47,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     const NotificationItem(
       id: '2',
       type: NotificationType.comment,
+      postId: 'demo_comment',
       userName: 'Kenji',
       avatarImage: 'assets/images/profiles/profile_2.jpg',
       thumbnailImage: 'assets/images/posts/post_6.jpg',
@@ -54,6 +57,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     const NotificationItem(
       id: '3',
       type: NotificationType.mention,
+      postId: 'demo_mention',
       userName: 'Sara',
       thumbnailImage: 'assets/images/posts/post_7.jpg',
       timeAgo: '2h',
@@ -63,6 +67,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     const NotificationItem(
       id: '4',
       type: NotificationType.repost,
+      postId: 'demo_repost',
       userName: 'Milo',
       thumbnailImage: 'assets/images/posts/post_4.jpg',
       timeAgo: '3h',
@@ -101,6 +106,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     const NotificationItem(
       id: '2',
       type: NotificationType.comment,
+      postId: 'demo_comment',
       userName: 'Kenji',
       avatarImage: 'assets/images/profiles/profile_2.jpg',
       thumbnailImage: 'assets/images/posts/post_6.jpg',
@@ -110,6 +116,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     const NotificationItem(
       id: '3',
       type: NotificationType.mention,
+      postId: 'demo_mention',
       userName: 'Sara',
       thumbnailImage: 'assets/images/posts/post_7.jpg',
       timeAgo: '2h',
@@ -119,6 +126,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     const NotificationItem(
       id: '4',
       type: NotificationType.repost,
+      postId: 'demo_repost',
       userName: 'Milo',
       thumbnailImage: 'assets/images/posts/post_4.jpg',
       timeAgo: '3h',
@@ -147,6 +155,60 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ],
     ),
   ];
+
+  // Demo posts for the UI only. Replace with real posts later.
+  static const List<PostItem> _posts = [
+    PostItem(
+      id: 'demo_comment',
+      profileImage: 'assets/images/profiles/profile_1.jpg',
+      userName: 'Linnea',
+      location: 'Tokyo',
+      timeAgo: '1d',
+      postImage: 'assets/images/posts/post_6.jpg',
+      likeCount: 24,
+      commentCount: 3,
+      commentUserName: 'Linnea',
+      commentText: '35mm afternoon',
+    ),
+    PostItem(
+      id: 'demo_mention',
+      profileImage: 'assets/images/profiles/profile_1.jpg',
+      userName: 'Sara',
+      location: 'Tokyo',
+      timeAgo: '1d',
+      postImage: 'assets/images/posts/post_7.jpg',
+      likeCount: 24,
+      commentCount: 3,
+      commentUserName: 'Sara',
+      commentText: 'Studio visit',
+    ),
+    PostItem(
+      id: 'demo_repost',
+      profileImage: 'assets/images/profiles/profile_1.jpg',
+      userName: 'Linnea',
+      location: 'Tokyo',
+      timeAgo: '1d',
+      postImage: 'assets/images/posts/post_4.jpg',
+      likeCount: 24,
+      commentCount: 3,
+      commentUserName: 'Linnea',
+      commentText: 'Warm lamp & clean desk corner',
+    ),
+  ];
+
+  void _openPost(NotificationItem item) {
+    final index = _posts.indexWhere((post) => post.id == item.postId);
+    if (index == -1) return; // No verified post: do nothing.
+
+    Get.toNamed(
+      AppRoutes.reelspost,
+      arguments: {
+        'posts': _posts,
+        'index': index,
+        'openComments': item.type == NotificationType.comment,
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -196,8 +258,21 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           itemCount: _notifications.length,
                           separatorBuilder: (_, _) =>
                               const SizedBox(height: 10),
-                          itemBuilder: (context, index) =>
-                              NotificationTile(item: _notifications[index]),
+                          itemBuilder: (context, index) {
+                            final item = _notifications[index];
+
+                            return NotificationTile(
+                              item: item,
+                              onTap: switch (item.type) {
+                                NotificationType.comment ||
+                                NotificationType.mention ||
+                                NotificationType.repost => () => _openPost(
+                                  item,
+                                ),
+                                _ => null,
+                              },
+                            );
+                          },
                         ),
                       ),
                     ),

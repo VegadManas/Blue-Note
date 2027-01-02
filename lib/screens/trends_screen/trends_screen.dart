@@ -1,14 +1,20 @@
 /*
  Trends screen: search bar, hashtag chips and the two-column feed. It has no
- bottom bar of its own, MainScreen provides it. All data is static mock data.
- Later the posts and chips can come from a controller and nothing else
- changes.
+ bottom bar of its own, MainScreen provides it.
+ The feed shows the same posts as the Home screen, in a random order that is
+ picked once when the screen opens. Tapping a card opens ReelsPostScreen on
+ that post. Likes are shared with Home and ReelsPostScreen (PostViewState).
 */
+import 'package:bluenote/models/post_items.dart';
+import 'package:bluenote/models/post_view_state.dart';
 import 'package:bluenote/models/trend_post.dart';
+import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart' show homePosts;
 import 'package:bluenote/screens/trends_screen/widget/trends_feed.dart';
 import 'package:bluenote/screens/trends_screen/widget/trends_search_bar.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/category_chips.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrendsScreen extends StatefulWidget {
@@ -28,60 +34,48 @@ class _TrendsScreenState extends State<TrendsScreen> {
     '#OOTD',
   ];
 
-  static const _posts = [
-    TrendPost(
-      id: '1',
-      imagePath: 'assets/images/posts/post_1.jpg',
-      title: 'Quiet matcha mornings & 3 sunlit spots to journal',
-      authorName: 'Linnea',
-      authorImage: 'assets/images/profiles/profile_1.jpg',
-      likeCount: 1400,
-      isLiked: true,
-    ),
-    TrendPost(
-      id: '2',
-      imagePath: 'assets/images/posts/post_2.jpg',
-      title: '35mm balcony light & Sunday espresso notes',
-      authorName: 'Kenji',
-      authorImage: 'assets/images/profiles/profile_2.jpg',
-      likeCount: 894,
-    ),
-    TrendPost(
-      id: '3',
-      imagePath: 'assets/images/posts/post_3.jpg',
-      title: 'Compact desk reset for deep creative focus',
-      authorName: 'Milo',
-      authorImage: 'assets/images/popular/creator_3.jpg',
-      likeCount: 642,
-    ),
-    TrendPost(
-      id: '4',
-      imagePath: 'assets/images/posts/post_4.jpg',
-      title: 'Blue hour walks after rain: neon & sky tones',
-      authorName: 'Kenji',
-      authorImage: 'assets/images/profiles/profile_2.jpg',
-      likeCount: 3200,
-      isLiked: true,
-    ),
-    TrendPost(
-      id: '5',
-      imagePath: 'assets/images/posts/post_5.jpg',
-      title: 'Soft knits, denim and a canvas tote for slow weekends',
-      authorName: 'Sara',
-      authorImage: 'assets/images/profiles/profile_3.jpg',
-      likeCount: 1688,
-    ),
-    TrendPost(
-      id: '6',
-      imagePath: 'assets/images/posts/post_5.jpg',
-      title: 'A minimal skincare shelf in morning light',
-      authorName: 'Sara',
-      authorImage: 'assets/images/profiles/profile_3.jpg',
-      likeCount: 512,
-    ),
-  ];
+  // Shuffled once. A rebuild never changes the order.
+  // It is a copy, so the Home list keeps its own order.
+  late final List<PostItem> _posts = List.of(homePosts)..shuffle();
 
   int _selectedChip = 0;
+
+  // The card's view of a post, with the latest like values.
+  TrendPost _toTrend(PostItem post) {
+    final view = PostViewState.of(post);
+
+    return TrendPost(
+      id: post.id,
+      imagePath: post.postImage,
+      title: post.commentText,
+      authorName: post.userName,
+      authorImage: post.profileImage,
+      likeCount: view.likeCount,
+      isLiked: view.isLiked,
+    );
+  }
+
+  Future<void> _openPost(TrendPost trend) async {
+    final index = _posts.indexWhere((post) => post.id == trend.id);
+    if (index < 0) return;
+
+    await Get.toNamed(
+      AppRoutes.reelspost,
+      arguments: {'posts': _posts, 'index': index},
+    );
+    // Likes may have changed there, so redraw.
+    if (mounted) setState(() {});
+  }
+
+  void _toggleLike(TrendPost trend) {
+    final post = _posts.firstWhere((post) => post.id == trend.id);
+    final view = PostViewState.of(post);
+
+    setState(() {
+      view.isLiked = !view.isLiked;
+      view.likeCount += view.isLiked ? 1 : -1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +96,13 @@ class _TrendsScreenState extends State<TrendsScreen> {
                   onSelected: (index) => setState(() => _selectedChip = index),
                 ),
                 const Divider(height: 5, color: AppColors.border),
-                const Expanded(child: TrendsFeed(posts: _posts)),
+                Expanded(
+                  child: TrendsFeed(
+                    posts: _posts.map(_toTrend).toList(),
+                    onPostTap: _openPost,
+                    onLikeTap: _toggleLike,
+                  ),
+                ),
               ],
             ),
           ),

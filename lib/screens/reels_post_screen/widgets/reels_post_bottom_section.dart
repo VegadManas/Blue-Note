@@ -9,10 +9,12 @@ class ReelsPostBottomSection extends StatelessWidget {
     super.key,
     this.layout = ReelsPostBottomLayout.first,
     this.onTap,
+    this.onEmojiTap,
   });
 
   final ReelsPostBottomLayout layout;
   final VoidCallback? onTap; // tap on the comment bar
+  final VoidCallback? onEmojiTap; // tap on the emoji icon
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +47,11 @@ class ReelsPostBottomSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.2)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.edit_outlined, size: 20, color: AppColors.white),
-          SizedBox(width: 8),
-          Expanded(
+          const Icon(Icons.edit_outlined, size: 20, color: AppColors.white),
+          const SizedBox(width: 8),
+          const Expanded(
             child: Text(
               'Say something...',
               maxLines: 1,
@@ -57,11 +59,23 @@ class ReelsPostBottomSection extends StatelessWidget {
               style: TextStyle(color: AppColors.hint, fontSize: 14),
             ),
           ),
-          Icon(Icons.alternate_email, size: 20, color: AppColors.white),
-          SizedBox(width: 8),
-          Icon(Icons.sentiment_satisfied_alt, size: 20, color: AppColors.white),
-          SizedBox(width: 8),
-          Icon(Icons.image_outlined, size: 20, color: AppColors.white),
+          const Icon(Icons.alternate_email, size: 20, color: AppColors.white),
+
+          // The 8px gaps are inside the tap area, so it is easier to hit.
+          GestureDetector(
+            onTap: onEmojiTap,
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(
+                Icons.sentiment_satisfied_alt,
+                size: 20,
+                color: AppColors.white,
+              ),
+            ),
+          ),
+
+          const Icon(Icons.image_outlined, size: 20, color: AppColors.white),
         ],
       ),
     );

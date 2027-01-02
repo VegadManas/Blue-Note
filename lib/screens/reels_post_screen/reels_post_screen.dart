@@ -2,9 +2,11 @@
  Detail screen for one post or reel (photos only for now).
  It opens on the tapped post. Swipe up or down for the next or previous one.
  Get.arguments: {'posts': List<PostItem>, 'index': int}
+ Optional: 'openComments': true opens the comments of that post right away.
 */
 
 import 'package:bluenote/models/post_items.dart';
+import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_card.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_option.dart';
@@ -18,7 +20,7 @@ import 'package:bluenote/screens/reels_post_screen/widgets/reels_post_content.da
 import 'package:bluenote/screens/reels_post_screen/widgets/reels_post_header.dart';
 import 'package:bluenote/screens/reels_post_screen/widgets/reels_post_profile.dart';
 import 'package:bluenote/theme/app_colors.dart';
-import 'package:bluenote/widgets/story_share_sheet.dart';
+import 'package:bluenote/widgets/share_sheet.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +49,13 @@ class _ReelsPostScreenState extends State<ReelsPostScreen> {
     _index = args['index'] as int;
 
     _pages = PageController(initialPage: _index);
+
+    if (args['openComments'] == true) {
+      final postId = _posts[_index].id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showCommentsSheet(context, postId);
+      });
+    }
   }
 
   @override
@@ -168,27 +177,36 @@ class _PostPageState extends State<_PostPage> {
     });
   }
 
-  // Same flow as the home feed: save sheet first, then star animation.
   Future<void> _openSaveSheet() async {
+    final wasSaved = _view.isFavorite;
+    final oldId = _view.collectionId;
+    String? picked;
+
     await showSaveCollectionSheet(
       postImage: _view.post.postImage,
-      selectedId: _view.collectionId,
-      onSelected: (id) => _view.collectionId = id,
+      selectedId: oldId,
+      isRemoving: wasSaved,
+      onSelected: (id) => picked = id,
     );
+
+    // Closed without choosing: nothing changes.
+    if (picked == null) return;
+
+    final removing = wasSaved && picked == oldId;
+    _view.collectionId = removing ? defaultCollectionId : picked!;
+
+    // Moved to another collection: the star stays filled.
+    if (wasSaved && !removing) return;
 
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
     if (!mounted) return;
 
     setState(() {
-      _view.isFavorite = !_view.isFavorite;
+      _view.isFavorite = !wasSaved;
       _isStarDropping = _view.isFavorite;
       _starBurst++;
     });
-
-    if (!_view.isFavorite) {
-      _view.collectionId = defaultCollectionId;
-    }
   }
 
   void _toggleRepost() {
@@ -199,6 +217,12 @@ class _PostPageState extends State<_PostPage> {
   }
 
   void _openProfile() {
+    // Opened from a profile grid: that profile is the screen behind this one.
+    if (_view.post.id.startsWith(ProfileMedia.postIdPrefix)) {
+      Get.back();
+      return;
+    }
+
     Get.toNamed(
       AppRoutes.otherProfileScreen,
       arguments: {
@@ -287,6 +311,9 @@ class _PostPageState extends State<_PostPage> {
   Widget _buildInfo() {
     final post = _view.post;
 
+    // Saved pictures without post data have nothing to show here.
+    if (post.userName.isEmpty) return const SizedBox.shrink();
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,6 +344,10 @@ class _PostPageState extends State<_PostPage> {
   // Location and song side by side. Without a song, only the location.
   Widget _buildChips() {
     final post = _view.post;
+
+    if (post.location.isEmpty && post.songTitle == null) {
+      return const SizedBox.shrink();
+    }
 
     final location = _InfoChip(
       iconPath: 'assets/icons/reels_location.svg',

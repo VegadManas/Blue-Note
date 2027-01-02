@@ -19,7 +19,10 @@ import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/models/suggested_creator.dart';
 import 'package:bluenote/models/suggested_video.dart';
 import 'package:bluenote/screens/home_screen/widgets/app_drawer.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart' show mockStories;
 import 'package:bluenote/widgets/category_chips.dart';
+import 'package:bluenote/screens/reels_post_screen/post_mapping.dart';
+import 'package:bluenote/screens/reels_post_screen/widgets/comments_sheet.dart';
 import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
 import 'package:bluenote/screens/home_screen/widgets/post_card.dart';
 import 'package:bluenote/screens/home_screen/widgets/stories_section.dart';
@@ -62,6 +65,10 @@ const mockStories = [
     status: StoryStatus.follow,
   ),
 ];
+// The Home posts, shared with the Trends screen.
+const homePosts = _HomeScreenState._posts;
+// The Suggested Videos, shared with the Collections screen.
+const homeVideos = _HomeScreenState._videos;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -107,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
       repostCount: 20,
       commentCount: 48,
       commentUserName: 'Linnea',
-      commentText: 'Quiet matcha mornings & 3 sunlit spots to journal before the city wakes upQuiet matcha mornings & 3 sunlit spots to journal before the city wakes upQuietl matchQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha morcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & nings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsa mornings & 3 sunlit spots to journal before the city wakes up.',
+      commentText: 'Quiet matcha mornings & 3 sunlit spots to journal before the city wakes upQuiet matcha mornings & 3 sunlit spots to journal before the city wakes upQuietl matchQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha morcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & nings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsQuietl matcha mornings & 3 sunlit spotsa mornings & 3 sunlit spots to journal before the city wakes up.',
     ),
     PostItem(
       id: '2',
@@ -448,6 +455,20 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  // Opens the detail screen on the tapped suggested video.
+  void _openSuggestedVideo(SuggestedVideo video) {
+    final index = _videos.indexWhere((v) => v.id == video.id);
+    if (index < 0) return;
+
+    Get.toNamed(
+      AppRoutes.reelspost,
+      arguments: {
+        'posts': _videos.map(postFromSuggestedVideo).toList(),
+        'index': index,
+      },
+    );
+  }
+
   Widget _buildPopular() => PopularSection(
     key: const ValueKey('popular'),
     creators: _creators,
@@ -554,6 +575,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: inColumn(
             PostCard(
               post: _posts[i],
+              onCommentTap: () => showCommentsSheet(context, _posts[i].id),
               onOpenPost: () async {
                 await Get.toNamed(
                   AppRoutes.reelspost,
@@ -582,6 +604,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: inColumn(
               SuggestedVideosSection(
                 videos: _videos,
+                onVideoTap: _openSuggestedVideo,
                 onHideAll: () => setState(() => _showSuggested = false),
               ),
             ),

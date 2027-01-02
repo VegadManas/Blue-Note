@@ -1,8 +1,10 @@
 import 'package:bluenote/screens/home_screen/widgets/post_card.dart';
 import 'package:bluenote/models/post_view_state.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/repost_button.dart';
 import 'package:bluenote/widgets/star_animation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// The column of buttons on the right side.
@@ -93,12 +95,16 @@ class ReelsPostActions extends StatelessWidget {
             onTap: onComment,
           ),
           _button(
-            icon: _icon(
-              PostIcons.repost,
-              color: view.isReposted ? AppColors.primary2 : AppColors.white,
+            icon: RepostAnimation(
+              key: ValueKey(view.post.id),
+              isReposted: view.isReposted,
+              onChanged: (_) => onRepost(),
+              size: 26,
+              padding: EdgeInsets.zero,
+              color: AppColors.white,
+              repostedColor: null,
             ),
             count: _format(view.repostCount),
-            onTap: onRepost,
           ),
           _button(
             icon: _icon(PostIcons.share, color: AppColors.white),

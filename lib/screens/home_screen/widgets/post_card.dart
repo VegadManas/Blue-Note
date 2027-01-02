@@ -8,7 +8,9 @@ import 'package:bluenote/widgets/app_image.dart';
 import 'package:bluenote/widgets/follow_button.dart';
 import 'package:bluenote/widgets/heart_animation.dart';
 import 'package:bluenote/widgets/star_animation.dart';
+import 'package:bluenote/widgets/share_sheet.dart';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,10 +109,23 @@ class _PostCardState extends State<PostCard>
 
   bool _isStarDropping = false;
 
+  // Caption: false = one line, true = full text. Each card has its own.
+  bool _isCaptionExpanded = false;
+
+  // Makes the "Read less" words inside the caption tappable.
+  late final TapGestureRecognizer _readLessTap = TapGestureRecognizer()
+    ..onTap = _toggleCaption;
+
   @override
   void initState() {
     super.initState();
     _syncWithPost();
+  }
+
+  @override
+  void dispose() {
+    _readLessTap.dispose();
+    super.dispose();
   }
 
   @override
@@ -132,6 +147,17 @@ class _PostCardState extends State<PostCard>
     _starBurst = 0;
 
     _isStarDropping = false;
+    _isCaptionExpanded = false;
+  }
+
+  void _toggleCaption() {
+    setState(() => _isCaptionExpanded = !_isCaptionExpanded);
+  }
+
+  // Opens the existing share sheet with this post's picture.
+  Future<void> _openShareSheet() async {
+    widget.onShareTap?.call();
+    await showShareSheet(context, widget.post.postImage);
   }
 
   void _toggleLike() {
@@ -170,21 +196,31 @@ class _PostCardState extends State<PostCard>
   }
 
   Future<void> _openSaveSheet() async {
+    final wasSaved = _isFavorite;
+    final oldId = _collectionId;
+    String? picked;
+
     await showSaveCollectionSheet(
       postImage: widget.post.postImage,
-      selectedId: _collectionId,
-      onSelected: (id) => _collectionId = id,
+      selectedId: oldId,
+      isRemoving: wasSaved,
+      onSelected: (id) => picked = id,
     );
+
+    // Closed without choosing: nothing changes.
+    if (picked == null) return;
+
+    final removing = wasSaved && picked == oldId;
+    _collectionId = removing ? defaultCollectionId : picked!;
+
+    // Moved to another collection: the star stays filled.
+    if (wasSaved && !removing) return;
 
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
     if (!mounted) return;
 
     _toggleFavorite();
-
-    if (!_isFavorite) {
-      _collectionId = defaultCollectionId;
-    }
   }
 
   void _toggleFavorite() {
@@ -484,10 +520,7 @@ class _PostCardState extends State<PostCard>
 
                     const SizedBox(width: 16),
 
-                    _ActionIcon(
-                      path: PostIcons.share,
-                      onTap: widget.onShareTap,
-                    ),
+                    _ActionIcon(path: PostIcons.share, onTap: _openShareSheet),
 
                     const SizedBox(width: 6),
 
@@ -556,22 +589,7 @@ class _PostCardState extends State<PostCard>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${post.commentUserName} ',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                TextSpan(text: post.commentText),
-              ],
-            ),
-            style: const TextStyle(
-              color: AppColors.black,
-              fontSize: 14,
-              height: 1.4,
-            ),
-          ),
+          _buildCaption(post),
 
           const SizedBox(height: 4),
 
@@ -584,6 +602,97 @@ class _PostCardState extends State<PostCard>
           ),
         ],
       ),
+    );
+  }
+
+  // One line with "Read more", or the full text with "Read less".
+  Widget _buildCaption(PostItem post) {
+    const captionStyle = TextStyle(
+      color: AppColors.black,
+      fontSize: 14,
+      height: 1.4,
+    );
+    const actionStyle = TextStyle(
+      color: AppColors.muted,
+      fontWeight: FontWeight.w600,
+    );
+
+    final caption = TextSpan(
+      children: [
+        TextSpan(
+          text: '${post.commentUserName} ',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        TextSpan(text: post.commentText),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Measure the text the same way the phone will draw it (font size
+        // and Bold Font), to see if it fits on one line.
+        var measureStyle = DefaultTextStyle.of(context).style
+            .merge(captionStyle);
+        if (MediaQuery.boldTextOf(context)) {
+          measureStyle = measureStyle.copyWith(fontWeight: FontWeight.bold);
+        }
+
+        final painter = TextPainter(
+          text: TextSpan(style: measureStyle, children: [caption]),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout(maxWidth: constraints.maxWidth);
+        final isLong = painter.didExceedMaxLines;
+        painter.dispose();
+
+        final Widget child;
+
+        if (!isLong) {
+          child = Text.rich(caption, style: captionStyle);
+        } else if (_isCaptionExpanded) {
+          child = Text.rich(
+            TextSpan(
+              children: [
+                caption,
+                TextSpan(
+                  text: ' Read less',
+                  style: actionStyle,
+                  recognizer: _readLessTap,
+                ),
+              ],
+            ),
+            style: captionStyle,
+          );
+        } else {
+          child = Row(
+            children: [
+              Flexible(
+                child: Text.rich(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: captionStyle,
+                ),
+              ),
+              GestureDetector(
+                onTap: _toggleCaption,
+                behavior: HitTestBehavior.opaque,
+                child: Text(
+                  ' Read more',
+                  style: captionStyle.merge(actionStyle),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: double.infinity, child: child),
+        );
+      },
     );
   }
 }

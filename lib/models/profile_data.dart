@@ -1,14 +1,14 @@
 /*
- Plain data for the logged in user's own profile. The Profile screen reads
- everything from here, including which version of the screen to show:
- isNewUser -> true while the user has no posts. A new user sees the follow
-              suggestions ("Popular on BlueNote") and empty tab messages. An
-              established user will see their posts instead and no suggestions.
- avatarImage and coverImage can be an asset path or an http URL. coverImage is
- the picture behind the header, when it is null a plain gradient is shown.
- Later an API response
- (fromJson) can be mapped into this class.
-*/
+  Plain data for the logged in user's own profile. The Profile screen reads
+  everything from here, including which version of the screen to show:
+  isNewUser -> true while the user has no posts. A new user sees the follow
+                suggestions ("Popular on BlueNote") and empty tab messages. An
+                established user will see their posts instead and no suggestions.
+  avatarImage and coverImage can be an asset path or an http URL. coverImage is
+  the picture behind the header, when it is null a plain gradient is shown.
+  Later an API response
+  (fromJson) can be mapped into this class.
+  */
 class ProfileData {
   const ProfileData({
     required this.name,

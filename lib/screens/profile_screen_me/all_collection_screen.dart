@@ -7,16 +7,33 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bluenote/models/collection.dart';
 import 'package:bluenote/models/collection_media.dart';
 import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart'
+    show homePosts, homeVideos;
 import 'package:bluenote/screens/profile_screen_me/widgets/collection_gradient.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/collection_media_dump.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/collection_tile.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/search_field.dart';
+import 'package:bluenote/screens/reels_post_screen/post_mapping.dart';
 import 'package:bluenote/theme/app_colors.dart';
 
 const _dir = 'assets/images/posts';
 
 CollectionMedia _mockMedia(String id, String file, CollectionMediaType type) =>
     CollectionMedia(id: id, imagePath: '$_dir/$file.jpg', type: type);
+
+// Opens the detail screen on the tapped saved item.
+void _openCollected(List<CollectionMedia> media, CollectionMedia item) {
+  final index = media.indexWhere((m) => m.id == item.id);
+  if (index < 0) return;
+
+  Get.toNamed(
+    AppRoutes.reelspost,
+    arguments: {
+      'posts': postsFromCollection(media, posts: homePosts, videos: homeVideos),
+      'index': index,
+    },
+  );
+}
 
 class AllCollectionsScreen extends StatefulWidget {
   const AllCollectionsScreen({super.key});
@@ -289,7 +306,12 @@ class _CollectedSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(child: CollectionMediaDump(items: media)),
+                SliverToBoxAdapter(
+                  child: CollectionMediaDump(
+                    items: media,
+                    onItemTap: (item) => _openCollected(media, item),
+                  ),
+                ),
               ],
             ),
           ),

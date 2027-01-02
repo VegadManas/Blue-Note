@@ -7,14 +7,17 @@
  behind the status bar, so it adds the top safe area itself. Everything comes
  from ProfileData, every button has a callback.
  Tapping the picture calls onAvatarTap (opens the story), tapping the "+"
- badge calls onAddPhotoTap.
+ badge calls onAddPhotoTap. The picture has a ring only when this user has an
+ active story.
  isOwnProfile (default true) switches the buttons: false is another user's
  profile, which has no "+" badge, no Change Background and no Edit Profile and
  shows a Following / Message row instead (onFollowTap, onMessageTap,
  isFollowing).
 */
 import 'package:bluenote/models/profile_data.dart';
+import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart' show mockStories;
 import 'package:bluenote/widgets/follow_button.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
@@ -52,6 +55,22 @@ class ProfileHeader extends StatelessWidget {
 
   static const _glass = Color(0x33FFFFFF);
   static const _shareIcon = 'assets/icons/share.svg';
+
+  // Your story: the "add" item has story pictures (a new user has none).
+  // Other users: their name is in the story list. Use the API flag later.
+  bool get _hasStory {
+    if (isOwnProfile) {
+      return !profile.isNewUser &&
+          mockStories.any(
+            (story) =>
+                story.status == StoryStatus.add &&
+                story.additionalImagePaths.isNotEmpty,
+          );
+    }
+    return mockStories.any(
+      (story) => story.status != StoryStatus.add && story.label == profile.name,
+    );
+  }
 
   String _formatCount(int value) {
     if (value < 1000) return value.toString();
@@ -263,15 +282,7 @@ class ProfileHeader extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: onAvatarTap,
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 3),
-              ),
-              child: ClipOval(child: AppImage(profile.avatarImage)),
-            ),
+            child: SizedBox(width: 80, height: 80, child: _buildPicture()),
           ),
           if (isOwnProfile)
             Positioned(
@@ -297,6 +308,20 @@ class ProfileHeader extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  // Story: gradient ring with a see-through gap. No story: only the picture.
+  Widget _buildPicture() {
+    final picture = ClipOval(
+      child: SizedBox.expand(child: AppImage(profile.avatarImage)),
+    );
+    if (!_hasStory) return picture;
+
+    // 3px ring + 2px gap, so the picture keeps its size.
+    return CustomPaint(
+      painter: const _StoryRingPainter(),
+      child: Padding(padding: const EdgeInsets.all(5), child: picture),
     );
   }
 
@@ -458,6 +483,32 @@ class ProfileHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+// Draws only the gradient story ring. The middle stays transparent.
+class _StoryRingPainter extends CustomPainter {
+  const _StoryRingPainter();
+
+  static const double _width = 3;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _width
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.button, AppColors.primary2],
+      ).createShader(rect);
+
+    canvas.drawOval(rect.deflate(_width / 2), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StoryRingPainter oldDelegate) => false;
 }
 
 class _ActionLabel extends StatelessWidget {

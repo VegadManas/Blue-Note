@@ -1,10 +1,3 @@
-/*
- One block of the drawer: an optional small uppercase heading and a white
- rounded card that holds the rows, with thin lines between them. Used for
- every section in AppDrawer. Row colour comes from DrawerMenuItem.style.
- Accent (Switch accounts) and danger (Log out) rows use built-in icons,
- all other rows use their SVG.
-*/
 import 'package:bluenote/models/drawer_menu_item.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -81,8 +74,10 @@ class _MenuRow extends StatelessWidget {
     switch (item.style) {
       case DrawerItemStyle.accent:
         return Icon(Icons.swap_horiz, size: 22, color: _textColor);
+
       case DrawerItemStyle.danger:
         return Icon(Icons.logout, size: 22, color: _textColor);
+
       case DrawerItemStyle.normal:
         return SvgPicture.asset(
           item.iconPath,
@@ -95,7 +90,6 @@ class _MenuRow extends StatelessWidget {
     }
   }
 
-  @override
   @override
   Widget build(BuildContext context) {
     return InkWell(

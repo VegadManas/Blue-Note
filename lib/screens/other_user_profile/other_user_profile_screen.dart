@@ -13,6 +13,7 @@
 
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:bluenote/models/post_view_state.dart';
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/profile_data.dart';
 import 'package:bluenote/models/story_item.dart';
@@ -156,10 +157,52 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
       ? Get.arguments as StoryItem
       : mockStories[1];
 
+  // Remembered once, because Get.previousRoute can change after a post is
+  // opened and closed.
+  late final bool _cameFromStory;
+
+  @override
+  void initState() {
+    super.initState();
+    _cameFromStory = Get.previousRoute == AppRoutes.story;
+  }
+
+  // Tapping a post or video. Reposts are not opened.
+  Future<void> _openMedia(ProfileMedia item) async {
+    if (_selectedTab == ProfileTab.draft) return;
+
+    // The middle tab is Videos on this screen.
+    final isVideo = _selectedTab == ProfileTab.collects;
+    final items = _tabItems;
+    final posts = [
+      for (final media in items)
+        media.toPostItem(owner: _user, isVideo: isVideo),
+    ];
+
+    // The post screen starts with the same Follow / Following as here.
+    final wasFollowing = _isFollowing;
+    for (final post in posts) {
+      PostViewState.of(post).isFollowing = wasFollowing;
+    }
+
+    await Get.toNamed(
+      AppRoutes.reelspost,
+      arguments: {'posts': posts, 'index': items.indexOf(item)},
+    );
+
+    if (!mounted) return;
+
+    // Follow was changed on the post screen: show it here too.
+    final changed = posts.any(
+      (post) => PostViewState.of(post).isFollowing != wasFollowing,
+    );
+    if (changed) setState(() => _isFollowing = !wasFollowing);
+  }
+
   // Tapping the profile picture.
   void _openUserStory() {
     // Already came from their story: just go back to it.
-    if (Get.previousRoute == AppRoutes.story) {
+    if (_cameFromStory) {
       Get.back();
       return;
     }
@@ -237,7 +280,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                         onSelected: (tab) => setState(() => _selectedTab = tab),
                       ),
                     ),
-                    ProfileMediaGrid(items: _tabItems),
+                    ProfileMediaGrid(items: _tabItems, onItemTap: _openMedia),
                     const SliverToBoxAdapter(child: SizedBox(height: 24)),
                   ],
                 ),

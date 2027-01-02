@@ -1,6 +1,7 @@
 /*
- The Posts / Collects / Draft tab bar. The selected tab has a purple to blue
- line under it. The parent keeps the selected tab and gets onSelected.
+ The Posts / Collects / Draft tab bar. The selected tab has a gradient label and
+ a matching gradient line under it. The parent keeps the selected tab and gets
+ onSelected.
  ProfileTab is the list of tabs, add a value there to add a tab.
  labels (optional) replaces the three tab names, in order. Another user's
  profile passes ['Posts', 'Videos', 'Reposts'] and treats the tabs by position.
@@ -22,6 +23,11 @@ class ProfileTabs extends StatelessWidget {
   final ValueChanged<ProfileTab> onSelected;
   final List<String>? labels;
 
+  // Shared by the selected label and its underline.
+  static const _selectedGradient = LinearGradient(
+    colors: [AppColors.primary, AppColors.primary2],
+  );
+
   String _label(ProfileTab tab) {
     final custom = labels;
     if (custom != null && tab.index < custom.length) return custom[tab.index];
@@ -34,6 +40,27 @@ class ProfileTabs extends StatelessWidget {
       case ProfileTab.draft:
         return 'Draft';
     }
+  }
+
+  Widget _buildLabel(ProfileTab tab) {
+    final isSelected = tab == selected;
+    final text = Text(
+      _label(tab),
+      style: TextStyle(
+        // White lets the gradient show in its true colours.
+        color: isSelected ? AppColors.white : AppColors.black,
+        fontSize: 17,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+
+    if (!isSelected) return text;
+
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => _selectedGradient.createShader(bounds),
+      child: text,
+    );
   }
 
   @override
@@ -67,27 +94,13 @@ class ProfileTabs extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        _label(tab),
-                        style: const TextStyle(
-                          color: AppColors.black,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      _buildLabel(tab),
                       const SizedBox(height: 8),
                       Container(
                         width: 80,
                         height: 3,
                         decoration: BoxDecoration(
-                          gradient: tab == selected
-                              ? const LinearGradient(
-                                  colors: [
-                                    AppColors.button,
-                                    AppColors.accentBlue,
-                                  ],
-                                )
-                              : null,
+                          gradient: tab == selected ? _selectedGradient : null,
                         ),
                       ),
                     ],

@@ -1,6 +1,7 @@
 /*
- Comments bottom sheet. Opens at 40% height, drags up to 100%, and closes when
+ Comments bottom sheet. Opens at 50% height, drags up to 100%, and closes when
  dragged down. Emoji row and text box stay at the bottom, above the keyboard.
+ A post with no comments shows "No comments yet".
  Open it with showCommentsSheet(context, postId).
 */
 import 'package:bluenote/models/post_comment.dart';
@@ -37,6 +38,9 @@ class _CommentsSheet extends StatefulWidget {
 
 class _CommentsSheetState extends State<_CommentsSheet> {
   static const _emojis = ['❤️', '🎉', '🔥', '✨', '😊', '⭐', '👍'];
+
+  // Opening height, as a part of the available height.
+  static const double _initialSize = 0.7;
 
   final _sheet = DraggableScrollableController();
   final _input = TextEditingController();
@@ -107,7 +111,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    // Low screens (landscape) need a taller sheet.
+    // Low screens (landscape) can't be dragged as small before closing.
     final low = MediaQuery.sizeOf(context).height < 500;
 
     return Padding(
@@ -116,11 +120,11 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       child: DraggableScrollableSheet(
         controller: _sheet,
         expand: false,
-        initialChildSize: low ? 0.9 : 0.4,
-        minChildSize: low ? 0.7 : 0.25,
+        initialChildSize: _initialSize,
+        minChildSize: low ? 0.4 : 0.25,
         maxChildSize: 1,
         snap: true,
-        snapSizes: [low ? 0.9 : 0.4],
+        snapSizes: const [_initialSize],
         builder: (context, scrollController) {
           _list = scrollController;
 
@@ -167,18 +171,31 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             ),
           ),
         ),
-        SliverList.builder(
-          itemCount: _comments.length,
-          itemBuilder: (_, index) {
-            final comment = _comments[index];
+        if (_comments.isEmpty)
+          // Fills the space left, so the sheet keeps its size and still drags.
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Text(
+                'No comments yet',
+                style: TextStyle(color: AppColors.hint, fontSize: 14),
+              ),
+            ),
+          )
+        else
+          SliverList.builder(
+            itemCount: _comments.length,
+            itemBuilder: (_, index) {
+              final comment = _comments[index];
 
-            return CommentTile(
-              comment: comment,
-              onLike: () => setState(() => comment.isLiked = !comment.isLiked),
-              onReply: () => _reply(comment),
-            );
-          },
-        ),
+              return CommentTile(
+                comment: comment,
+                onLike: () =>
+                    setState(() => comment.isLiked = !comment.isLiked),
+                onReply: () => _reply(comment),
+              );
+            },
+          ),
       ],
     );
   }

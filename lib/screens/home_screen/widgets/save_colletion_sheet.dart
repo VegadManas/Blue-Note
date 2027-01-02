@@ -16,16 +16,25 @@ import 'package:material_ui/material_ui.dart';
 /// Id of the default folder, where everything is saved first.
 const defaultCollectionId = 'collected';
 
+// UI only: shared folder.
+const _sharedId = 'shared';
+const _sharedName = 'Something we save';
+const _sharedImage = 'assets/images/posts/post_3.jpg';
+
+/// isRemoving: true when the post is already saved. Tapping its selected
+/// folder then removes it. Tapping any other folder saves it there.
 Future<void> showSaveCollectionSheet({
   required String postImage,
   required String selectedId,
   required ValueChanged<String> onSelected,
+  bool isRemoving = false,
 }) {
   return Get.bottomSheet<void>(
     _SaveCollectionSheet(
       postImage: postImage,
       selectedId: selectedId,
       onSelected: onSelected,
+      isRemoving: isRemoving,
     ),
     isScrollControlled: true,
     enterBottomSheetDuration: const Duration(milliseconds: 250),
@@ -38,11 +47,13 @@ class _SaveCollectionSheet extends StatefulWidget {
     required this.postImage,
     required this.selectedId,
     required this.onSelected,
+    required this.isRemoving,
   });
 
   final String postImage;
   final String selectedId;
   final ValueChanged<String> onSelected;
+  final bool isRemoving;
 
   @override
   State<_SaveCollectionSheet> createState() => _SaveCollectionSheetState();
@@ -51,34 +62,11 @@ class _SaveCollectionSheet extends StatefulWidget {
 class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
   late final String _selectedId = widget.selectedId;
 
-  // Snackbar throttling.
-  DateTime? _lastSnackbarTime;
+  void _select(String id, String name, String image) {
+    // Removed only when a saved post's own folder is tapped again.
+    final removing = widget.isRemoving && id == _selectedId;
 
-  bool get _canShowSnackbar {
-    final now = DateTime.now();
-
-    if (_lastSnackbarTime != null &&
-        now.difference(_lastSnackbarTime!) <
-            const Duration(milliseconds: 1500)) {
-      return false;
-    }
-
-    _lastSnackbarTime = now;
-    return true;
-  }
-
-  void _select(String id, String name) {
-    widget.onSelected(id);
-    Navigator.of(context).pop();
-
-    // Find selected collection image.
-    final collection = allCollections.firstWhereOrNull((item) => item.id == id);
-
-    final image = id == defaultCollectionId
-        ? widget.postImage
-        : collection?.imagePath ?? '';
-
-    // Responsive snackbar width.
+    // Responsive snackbar width. Read before the sheet closes.
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     final snackbarWidth = screenWidth >= 600
@@ -87,58 +75,60 @@ class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
 
     final horizontalMargin = (screenWidth - snackbarWidth) / 2;
 
-    // Show snackbar only when throttle allows it.
-    if (_canShowSnackbar) {
-      Get.closeCurrentSnackbar();
+    widget.onSelected(id);
+    Navigator.of(context).pop();
 
-      Get.showSnackbar(
-        GetSnackBar(
-          messageText: Container(
-            width: snackbarWidth,
-            decoration: BoxDecoration(
-              gradient: snackbarGradient(),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox.square(
-                    dimension: 38,
-                    child: image.isEmpty
-                        ? const ColoredBox(color: AppColors.muted)
-                        : AppImage(image),
+    final message = removing ? 'Removed from $name' : 'Saved to $name';
+
+    Get.closeCurrentSnackbar();
+
+    Get.showSnackbar(
+      GetSnackBar(
+        messageText: Container(
+          width: snackbarWidth,
+          decoration: BoxDecoration(
+            gradient: snackbarGradient(),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox.square(
+                  dimension: 38,
+                  child: image.isEmpty
+                      ? const ColoredBox(color: AppColors.muted)
+                      : AppImage(image),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  message,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.black,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Saved to $name',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.black,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          duration: const Duration(milliseconds: 1500),
-          backgroundColor: Colors.transparent,
-          snackPosition: SnackPosition.BOTTOM,
-          margin: EdgeInsets.symmetric(
-            horizontal: horizontalMargin,
-            vertical: 16,
-          ),
-          padding: EdgeInsets.zero,
-          borderRadius: 12,
-          boxShadows: [],
         ),
-      );
-    }
+        duration: const Duration(milliseconds: 1500),
+        backgroundColor: Colors.transparent,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: EdgeInsets.symmetric(
+          horizontal: horizontalMargin,
+          vertical: 16,
+        ),
+        padding: EdgeInsets.zero,
+        borderRadius: 12,
+        boxShadows: [],
+      ),
+    );
   }
 
   Future<void> _newCollection() async {
@@ -147,7 +137,7 @@ class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
     if (!mounted || result is! Collection) return;
 
     allCollections.insert(0, result);
-    _select(result.id, result.name);
+    _select(result.id, result.name, result.imagePath);
   }
 
   @override
@@ -188,11 +178,10 @@ class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
                         image: collection.imagePath,
                       ),
 
-                    // UI only: shared folder.
                     _buildRow(
-                      id: 'shared',
-                      name: 'Something we save',
-                      image: 'assets/images/posts/post_3.jpg',
+                      id: _sharedId,
+                      name: _sharedName,
+                      image: _sharedImage,
                       subtitle: _buildSharedSubtitle(),
                     ),
                   ],
@@ -287,7 +276,7 @@ class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
     Widget? subtitle,
   }) {
     return InkWell(
-      onTap: () => _select(id, name),
+      onTap: () => _select(id, name, image),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
@@ -333,4 +322,73 @@ class _SaveCollectionSheetState extends State<_SaveCollectionSheet> {
       ),
     );
   }
+}
+
+/// Shown when a saved post is removed with the star.
+void showRemovedSnackbar({
+  required String postImage,
+  required String collectionId,
+}) {
+  final collection = allCollections.firstWhereOrNull(
+    (item) => item.id == collectionId,
+  );
+
+  final name = switch (collectionId) {
+    defaultCollectionId => 'Collected',
+    'shared' => 'Something we save',
+    _ => collection?.name ?? 'collection',
+  };
+
+  final image = switch (collectionId) {
+    defaultCollectionId => postImage,
+    'shared' => 'assets/images/posts/post_3.jpg',
+    _ => collection?.imagePath ?? '',
+  };
+
+  final width = Get.width >= 600 ? Get.width * 0.5 : Get.width * 0.8;
+
+  Get.closeCurrentSnackbar();
+  Get.showSnackbar(
+    GetSnackBar(
+      messageText: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: snackbarGradient(),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox.square(
+                dimension: 38,
+                child: image.isEmpty
+                    ? const ColoredBox(color: AppColors.muted)
+                    : AppImage(image),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Removed from $name',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      duration: const Duration(milliseconds: 1500),
+      backgroundColor: Colors.transparent,
+      margin: EdgeInsets.symmetric(
+        horizontal: (Get.width - width) / 2,
+        vertical: 16,
+      ),
+      padding: EdgeInsets.zero,
+    ),
+  );
 }

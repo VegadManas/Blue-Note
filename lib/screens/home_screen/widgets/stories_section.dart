@@ -3,9 +3,13 @@
  on screen at once (default 4). Bubble size is worked out from the screen
  width, so it fits every device. Extra stories scroll sideways.
  Ring and badge come from StoryItem.status.
+ Your own story (StoryStatus.add) is not shown in this row. The list passed in
+ is not changed.
 */
+import 'package:bluenote/models/current_user.dart';
 import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/local_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StoriesSection extends StatelessWidget {
@@ -28,6 +32,11 @@ class StoriesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A new list, so the original one stays complete for other screens.
+    final visibleStories = stories
+        .where((story) => story.status != StoryStatus.add)
+        .toList();
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final bubbleSize =
@@ -54,12 +63,12 @@ class StoriesSection extends StatelessWidget {
               horizontal: _horizontalPadding,
               vertical: _verticalPadding,
             ),
-            itemCount: stories.length,
+            itemCount: visibleStories.length,
             separatorBuilder: (_, _) => const SizedBox(width: _spacing),
             itemBuilder: (context, index) => _StoryBubble(
-              story: stories[index],
+              story: visibleStories[index],
               size: bubbleSize,
-              onTap: () => onStoryTap?.call(stories[index]),
+              onTap: () => onStoryTap?.call(visibleStories[index]),
             ),
           ),
         );
@@ -95,6 +104,17 @@ class _StoryBubble extends StatelessWidget {
     }
   }
 
+  Widget _picture(String path) {
+    return Image(
+      image: imageProviderFor(path),
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => Container(
+        color: AppColors.chipBackground,
+        child: const Icon(Icons.person, color: AppColors.hint),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -116,13 +136,13 @@ class _StoryBubble extends StatelessWidget {
                     border: Border.all(color: _ringColor, width: 2.5),
                   ),
                   child: ClipOval(
-                    child: Image.asset(
-                      story.imagePath,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: AppColors.chipBackground,
-                        child: const Icon(Icons.person, color: AppColors.hint),
-                      ),
+                    child: SizedBox.expand(
+                      child: story.status == StoryStatus.add
+                          ? ValueListenableBuilder(
+                              valueListenable: CurrentUser.avatar,
+                              builder: (_, avatar, _) => _picture(avatar),
+                            )
+                          : _picture(story.imagePath),
                     ),
                   ),
                 ),

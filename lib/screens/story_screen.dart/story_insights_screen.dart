@@ -13,10 +13,14 @@ class StoryInsightsScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.onSendTap,
+    this.onDeleteTap,
   });
 
   final DraggableScrollableController controller;
   final ValueChanged<StoryActivityItem>? onSendTap;
+
+  // The bin button. The story screen asks before deleting.
+  final VoidCallback? onDeleteTap;
 
   // Panel opens at 80% height.
   static const double openSize = 0.80;
@@ -235,7 +239,11 @@ class _StoryInsightsScreenState extends State<StoryInsightsScreen> {
           const Spacer(),
           if (_tab == 0)
             IconButton(onPressed: () {}, icon: const Icon(Icons.trending_up)),
-          IconButton(onPressed: () {}, icon: const Icon(Icons.delete_outline)),
+          IconButton(
+            onPressed: widget.onDeleteTap,
+            tooltip: 'Delete story',
+            icon: const Icon(Icons.delete_outline),
+          ),
         ],
       ),
     );

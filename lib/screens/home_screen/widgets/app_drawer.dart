@@ -1,18 +1,8 @@
-/*
- Side menu. From top to bottom: profile header (picture, name, handle, QR and
- close), search field, scrolling list (Accounts Center, the menu sections and
- the Switch accounts / Log out card) and a fixed bottom row (Scan, Help Center,
- Settings). It is shared, so it is created once on MainScreen and opened from
- any header with Scaffold.of(context).openDrawer().
- Profile values are constructor parameters so an API can supply them later.
- All SVG paths are in DrawerIcons. Switch accounts and Log out use built-in
- icons, set in DrawerMenuGroup.
- Only "Log out" does something, it goes back to the login screen.
-*/
 import 'package:bluenote/models/drawer_menu_item.dart';
 import 'package:bluenote/routes/app_routes.dart';
 import 'package:bluenote/screens/home_screen/widgets/drawer_menu_group.dart';
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/models/current_user.dart';
 import 'package:bluenote/widgets/app_image.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -79,14 +69,14 @@ class AppDrawer extends StatelessWidget {
     this.name = 'Linnea',
     this.handle = '@linnea.notes',
     this.userId = '9482014',
-    this.profileImage = 'assets/images/profiles/profile_1.jpg',
+    this.profileImage,
     this.accountsCenterImage = 'assets/images/accountcenter.png',
   });
 
   final String name;
   final String handle;
   final String userId;
-  final String profileImage;
+  final String? profileImage;
   final String accountsCenterImage;
 
   List<DrawerMenuSection> get _sections => const [
@@ -204,7 +194,6 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Text in the drawer follows the phone setting, up to 1.3x.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: Drawer(
@@ -262,45 +251,84 @@ class AppDrawer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.button, width: 2),
-            ),
-            child: ClipOval(child: AppImage(profileImage)),
-          ),
-          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.black,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                Navigator.of(context).pop();
+                Get.toNamed(AppRoutes.mineprofile);
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.button, width: 2),
+                    ),
+                    child: ClipOval(
+                      child: SizedBox.expand(
+                        child: ValueListenableBuilder(
+                          valueListenable: CurrentUser.avatar,
+                          builder: (_, avatar, _) =>
+                              AppImage(profileImage ?? avatar),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                Text(
-                  '$handle \u00B7 ID: $userId',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12.5,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.black,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '$handle \u00B7 ID: $userId',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          SvgPicture.asset(DrawerIcons.qrCode, width: 24, height: 24),
+
+          // QR code navigation
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () {
+              Navigator.of(context).pop();
+              Get.toNamed(AppRoutes.shareprofile);
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: SvgPicture.asset(
+                DrawerIcons.qrCode,
+                width: 24,
+                height: 24,
+              ),
+            ),
+          ),
+
           const SizedBox(width: 4),
+
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
             icon: SvgPicture.asset(DrawerIcons.close, width: 24, height: 24),

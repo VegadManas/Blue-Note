@@ -1,10 +1,11 @@
+import 'package:bluenote/models/current_user.dart';
 import 'package:bluenote/models/highlight_store.dart';
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/sotry_slide.dart';
 import 'package:bluenote/models/story_item.dart';
 import 'package:bluenote/routes/app_routes.dart';
-import 'package:bluenote/screens/story_screen.dart/new_highlight_screen.dart'
-    hide HighlightStore;
+import 'package:bluenote/screens/home_screen/home_screen.dart';
+import 'package:bluenote/screens/story_screen.dart/new_highlight_screen.dart';
 import 'package:bluenote/screens/story_screen.dart/story_insights_screen.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/my_story_more_sheet.dart';
 import 'package:bluenote/screens/story_screen.dart/widgets/my_story_view.dart';
@@ -16,7 +17,8 @@ import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
 import 'package:bluenote/widgets/avatar_stack.dart';
 import 'package:bluenote/widgets/floating_hearts.dart';
-import 'package:bluenote/widgets/story_share_sheet.dart';
+import 'package:bluenote/widgets/heart_animation.dart';
+import 'package:bluenote/widgets/share_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gal/gal.dart';
@@ -61,7 +63,6 @@ const _mySlides = [
 ];
 
 const _defaultTitle = 'Highlights';
-const _defaultAvatar = 'assets/images/profiles/profile_1.jpg';
 const _storyDuration = Duration(seconds: 5);
 
 // true plays the floating hearts on the Activity button, false stops them.
@@ -100,21 +101,30 @@ class _StoryScreenState extends State<StoryScreen>
   StoryAlert? _alert;
 
   // The story tapped on the home screen. null when opened another way.
-  final StoryItem? _item = Get.arguments is StoryItem
+  StoryItem? _item = Get.arguments is StoryItem
       ? Get.arguments as StoryItem
       : null;
 
   // The three views: your story, someone else's story, or a highlight.
-  late final bool _isMine =
+  late bool _isMine =
       _item?.status == StoryStatus.add || Get.arguments == myStoryArgument;
-  late final bool _isOther = _item != null && !_isMine;
+  late bool _isOther = _item != null && !_isMine;
 
-  late final List<StorySlide> _slides = _createSlides();
+  late List<StorySlide> _slides = _createSlides();
 
   // Used by the other person's view.
   final _message = TextEditingController();
   final _liked = <int>{};
   bool _muted = false;
+
+  // Big heart shown on Like / Unlike. 0 means no heart on screen. Every tap
+  // gives a new number, which starts the animation again.
+  int _heartBurst = 0;
+  bool _heartRemoving = false;
+
+  // True while the phone keyboard is on screen.
+  bool _keyboardOpen = false;
+
   List<StorySlide> _createSlides() {
     final item = _item;
 
@@ -158,6 +168,18 @@ class _StoryScreenState extends State<StoryScreen>
     _progress.forward();
   }
 
+  // Runs when the keyboard opens or closes. It is read here, above the
+  // Scaffold, because inside the Scaffold body the keyboard height is 0.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final open = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Keyboard closed with the back button: leave the message box too,
+    // so the story plays again.
+    if (_keyboardOpen && !open && _isOther) _messageFocus.unfocus();
+    _keyboardOpen = open;
+  }
+
   @override
   void dispose() {
     _progress.dispose();
@@ -168,19 +190,47 @@ class _StoryScreenState extends State<StoryScreen>
   }
 
   void _show(int index) {
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _heartBurst = 0; // the heart belongs to the old story
+    });
     _progress.forward(from: 0);
   }
 
   void _next() {
     if (_index < _slides.length - 1) {
       _show(_index + 1);
-    } else {
-      Get.back();
+    } else if (!_openStory(1)) {
+      _show(0); // highlights and your own story replay themselves
     }
   }
 
-  void _previous() => _show(_index > 0 ? _index - 1 : 0);
+  void _previous() {
+    if (_index > 0) {
+      _show(_index - 1);
+    } else if (!_openStory(-1)) {
+      _show(0);
+    }
+  }
+
+  bool _openStory(int step) {
+    final item = _item;
+    if (item == null) return false;
+    // Your own story is not part of the order of other people's stories.
+    final others = mockStories
+        .where((story) => story.status != StoryStatus.add)
+        .toList();
+    final current = others.indexOf(item);
+    if (current < 0) return false;
+
+    _messageFocus.unfocus();
+    _message.clear();
+    _item = others[(current + step) % others.length];
+    _slides = _createSlides();
+    _muted = false;
+    _show(0); // rebuilds and restarts the timer
+    return true;
+  }
 
   // Plays the story only when nothing is covering it.
   void _resume() {
@@ -253,6 +303,7 @@ class _StoryScreenState extends State<StoryScreen>
                   StoryInsightsScreen(
                     controller: _sheet,
                     onSendTap: (_) => _showShareSheet(),
+                    onDeleteTap: _isMine ? _confirmDelete : _confirmRemove,
                   ),
                 ],
               ),
@@ -303,17 +354,21 @@ class _StoryScreenState extends State<StoryScreen>
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
-        child: MyStoryView(
-          progressBars: _buildProgressBars(),
-          story: _buildStory(),
-          avatar: _defaultAvatar,
-          viewers: _mockViewers,
-          onNameTap: _openMyProfile,
-          onClose: Get.back,
-          onSeenByTap: _openInsights,
-          onHighlight: _addToHighlight,
-          onShare: _showShareSheet,
-          onMore: _showMyStoryOptions,
+        // Only the small avatar changes. The story photos stay the same.
+        child: ValueListenableBuilder(
+          valueListenable: CurrentUser.avatar,
+          builder: (_, avatar, _) => MyStoryView(
+            progressBars: _buildProgressBars(),
+            story: _buildStory(),
+            avatar: avatar,
+            viewers: _mockViewers,
+            onNameTap: _openMyProfile,
+            onClose: Get.back,
+            onSeenByTap: _openInsights,
+            onHighlight: _addToHighlight,
+            onShare: _showShareSheet,
+            onMore: _showMyStoryOptions,
+          ),
         ),
       ),
     );
@@ -403,6 +458,7 @@ class _StoryScreenState extends State<StoryScreen>
               if (_index >= _slides.length) _index = _slides.length - 1;
             });
             _progress.reset();
+            if (_insightsOpen) _closeInsights();
           }
           _closeAlert();
         },
@@ -417,12 +473,13 @@ class _StoryScreenState extends State<StoryScreen>
         constraints: const BoxConstraints(maxWidth: 500),
         child: OtherStoryView(
           progressBars: _buildProgressBars(),
-          story: _buildStory(),
+          story: _buildStoryWithHeart(),
           name: _item!.label,
-          avatar: _item.imagePath,
+          avatar: _item!.imagePath,
           liked: _liked.contains(_index),
           messageFocus: _messageFocus,
           messageController: _message,
+          typing: _keyboardOpen && _messageFocus.hasFocus,
           onProfileTap: _openOtherProfile,
           onClose: Get.back,
           onSend: _sendMessage,
@@ -449,7 +506,35 @@ class _StoryScreenState extends State<StoryScreen>
   void _toggleLike() {
     setState(() {
       if (!_liked.remove(_index)) _liked.add(_index);
+      _heartRemoving = !_liked.contains(_index);
+      _heartBurst++;
     });
+  }
+
+  // The story with the heart on top. Like: it moves up into the middle.
+  // Unlike: it moves down and fades away.
+  Widget _buildStoryWithHeart() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildStory(),
+        if (_heartBurst > 0)
+          // Taps and swipes still reach the story.
+          IgnorePointer(
+            child: HeartAnimation(
+              key: ValueKey(_heartBurst),
+              isRemoving: _heartRemoving,
+              // 180 below the middle: where Like starts and Unlike ends.
+              startOffset: const Offset(0, 180),
+              tilt: 0, // straight up and down
+              removalCurve: Curves.easeInCubic,
+              onComplete: () {
+                if (mounted) setState(() => _heartBurst = 0);
+              },
+            ),
+          ),
+      ],
+    );
   }
 
   void _showMessage(String text) {
@@ -473,7 +558,7 @@ class _StoryScreenState extends State<StoryScreen>
       constraints: const BoxConstraints(maxWidth: 500),
       builder: (_) => OtherStoryMoreSheet(
         name: _item!.label,
-        avatar: _item.imagePath,
+        avatar: _item!.imagePath,
         muted: _muted,
       ),
     );
@@ -564,6 +649,7 @@ class _StoryScreenState extends State<StoryScreen>
               if (_index >= _slides.length) _index = _slides.length - 1;
             });
             _progress.reset();
+            if (_insightsOpen) _closeInsights();
           }
           _closeAlert();
         },
@@ -575,7 +661,7 @@ class _StoryScreenState extends State<StoryScreen>
   void _showVideoAlert() {
     _openAlert(
       StoryAlert(
-        image: _defaultAvatar,
+        image: CurrentUser.avatar.value,
         title: 'Turn your highlight\ninto a video',
         message:
             'Story highlights like yours make great videos. Automatically '
@@ -630,7 +716,9 @@ class _StoryScreenState extends State<StoryScreen>
             child: SizedBox.square(
               dimension: 36,
               child: AppImage(
-                _item?.imagePath ?? _highlight?.imagePath ?? _defaultAvatar,
+                _item?.imagePath ??
+                    _highlight?.imagePath ??
+                    CurrentUser.avatar.value,
               ),
             ),
           ),

@@ -3,10 +3,12 @@
  and like count. isLarge only changes the image shape (3:4 tall or 1:1), the
  parent decides which one each card gets. Everything comes from TrendPost.
  Counts of 1000 or more are shown as 1.4k.
+ Tapping the heart plays HeartAnimation over the image.
 */
 import 'package:bluenote/models/trend_post.dart';
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/heart_animation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrendPostCard extends StatefulWidget {
@@ -28,10 +30,24 @@ class TrendPostCard extends StatefulWidget {
 }
 
 class _TrendPostCardState extends State<TrendPostCard> {
+  // A new number restarts the heart animation.
+  int _heartBurst = 0;
+
   String _formatCount(int value) {
     if (value < 1000) return value.toString();
     final text = (value / 1000).toStringAsFixed(1);
     return '${text.endsWith('.0') ? text.substring(0, text.length - 2) : text}k';
+  }
+
+  void _toggleLike() {
+    setState(() => _heartBurst++);
+    widget.onLikeTap?.call();
+  }
+
+  void _openPost() {
+    // Clears the old animation so it does not show again on return.
+    setState(() => _heartBurst = 0);
+    widget.onTap?.call();
   }
 
   @override
@@ -41,7 +57,7 @@ class _TrendPostCardState extends State<TrendPostCard> {
         : AppColors.black;
 
     return GestureDetector(
-      onTap: widget.onTap,
+      onTap: _openPost,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -63,7 +79,30 @@ class _TrendPostCardState extends State<TrendPostCard> {
           children: [
             AspectRatio(
               aspectRatio: widget.isLarge ? 3 / 4 : 1,
-              child: SizedBox.expand(child: AppImage(widget.post.imagePath)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppImage(widget.post.imagePath),
+
+                  if (_heartBurst > 0)
+                    IgnorePointer(
+                      child: HeartAnimation(
+                        key: ValueKey(_heartBurst),
+                        isRemoving: !widget.post.isLiked,
+
+                        // Same as PostCard, made smaller for this card.
+                        size: 56,
+                        color: AppColors.likePink,
+                        duration: const Duration(milliseconds: 900),
+                        removalDuration: const Duration(milliseconds: 600),
+                        startOffset: const Offset(-70, 90),
+                        endOffset: Offset.zero,
+                        tilt: 0.6,
+                        alignment: Alignment.center,
+                      ),
+                    ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
@@ -104,7 +143,7 @@ class _TrendPostCardState extends State<TrendPostCard> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: widget.onLikeTap,
+                        onTap: _toggleLike,
                         behavior: HitTestBehavior.opaque,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,

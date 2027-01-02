@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/gradient_pill_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,7 @@ class OtherStoryView extends StatelessWidget {
     required this.liked,
     required this.messageFocus,
     required this.messageController,
+    required this.typing,
     required this.onProfileTap,
     required this.onClose,
     required this.onSend,
@@ -31,6 +33,9 @@ class OtherStoryView extends StatelessWidget {
   final bool liked;
   final FocusNode messageFocus;
   final TextEditingController messageController;
+
+  // Keyboard open for the message box: show Send instead of the icons.
+  final bool typing;
   final VoidCallback onProfileTap;
   final VoidCallback onClose;
   final ValueChanged<String> onSend;
@@ -168,55 +173,105 @@ class OtherStoryView extends StatelessWidget {
             style: TextStyle(color: AppColors.white, fontSize: 14),
           ),
           const SizedBox(height: 16),
-          // Message box, then heart, share and more in one row.
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  focusNode: messageFocus,
-                  controller: messageController,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: onSend,
-                  onTapOutside: (_) => messageFocus.unfocus(),
-                  style: const TextStyle(color: AppColors.white, fontSize: 14),
-                  decoration: InputDecoration(
-                    hintText: 'Send message',
-                    hintStyle: const TextStyle(
+          // Message box, then heart, share and more (or Send) in one row.
+          LayoutBuilder(
+            builder: (_, constraints) => Row(
+              children: [
+                // Always the first child, so it keeps focus when the other
+                // side changes. It takes all the space that is left.
+                Expanded(
+                  child: TextField(
+                    focusNode: messageFocus,
+                    controller: messageController,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: onSend,
+                    onTapOutside: (_) => messageFocus.unfocus(),
+                    style: const TextStyle(
                       color: AppColors.white,
                       fontSize: 14,
                     ),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
+                    decoration: InputDecoration(
+                      hintText: 'Send message',
+                      hintStyle: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 14,
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      enabledBorder: border,
+                      focusedBorder: border,
                     ),
-                    enabledBorder: border,
-                    focusedBorder: border,
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              HeartButton(liked: liked, onTap: onLike),
-              IconButton(
-                onPressed: onShare,
-                icon: SvgPicture.asset(
-                  'assets/icons/share.svg',
-                  width: 22,
-                  height: 22,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.white,
-                    BlendMode.srcIn,
-                  ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.centerLeft,
+                  // Lets the floating heart go above the row.
+                  clipBehavior: Clip.none,
+                  child: typing
+                      // 20% of the row, so the message box gets 80%.
+                      ? SizedBox(
+                          width: constraints.maxWidth * 0.2,
+                          child: _sendButton(),
+                        )
+                      : _iconButtons(),
                 ),
-              ),
-              IconButton(
-                onPressed: onMore,
-                icon: const Icon(Icons.more_horiz, color: AppColors.white),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _sendButton() {
+    // TextFieldTapRegion: tapping Send is not a "tap outside" the message
+    // box, so the keyboard doesn't close before the tap is finished.
+    return TextFieldTapRegion(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8),
+        // Shrinks instead of overflowing on small phones or large fonts.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: GradientPillButton(
+            label: 'Send',
+            height: 36,
+            horizontalPadding: 12,
+            // Same logic as the keyboard's send key.
+            onTap: () => onSend(messageController.text),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _iconButtons() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(width: 4),
+        HeartButton(liked: liked, onTap: onLike),
+        IconButton(
+          onPressed: onShare,
+          icon: SvgPicture.asset(
+            'assets/icons/share.svg',
+            width: 22,
+            height: 22,
+            colorFilter: const ColorFilter.mode(
+              AppColors.white,
+              BlendMode.srcIn,
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: onMore,
+          icon: const Icon(Icons.more_horiz, color: AppColors.white),
+        ),
+      ],
     );
   }
 }

@@ -7,6 +7,7 @@
  repost    -> userName, timeAgo, thumbnailImage, postTitle
  likesSaves-> userName, timeAgo, thumbnailImage, postTitle, otherCount,
               likerAvatars
+ comment / mention / repost also use postId (PostItem.id) to open the post.
  Later an API response can be mapped into this class.
 */
 enum NotificationType {
@@ -24,6 +25,7 @@ class NotificationItem {
     required this.type,
     required this.userName,
     required this.timeAgo,
+    this.postId,
     this.avatarImage,
     this.thumbnailImage,
     this.detail,
@@ -39,6 +41,7 @@ class NotificationItem {
   final NotificationType type;
   final String userName;
   final String timeAgo;
+  final String? postId;
   final String? avatarImage;
   final String? thumbnailImage;
   final String? detail;

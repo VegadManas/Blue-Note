@@ -11,11 +11,14 @@
  DEBUG SWITCH: set _showDebugSwitch to true while testing new vs. established
  user states; keep false for release.
 */
+import 'package:bluenote/models/current_user.dart';
+import 'package:bluenote/models/highlight_store.dart';
 import 'package:bluenote/models/profile_content.dart';
 import 'package:bluenote/models/profile_data.dart';
-import 'package:bluenote/models/highlight_store.dart';
 import 'package:bluenote/models/suggested_creator.dart';
 import 'package:bluenote/routes/app_routes.dart';
+import 'package:bluenote/screens/home_screen/home_screen.dart' show mockStories;
+import 'package:bluenote/screens/home_screen/widgets/app_drawer.dart';
 import 'package:bluenote/screens/home_screen/widgets/popular_section.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/pinned_boards_section.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_collects.dart';
@@ -24,7 +27,6 @@ import 'package:bluenote/screens/profile_screen_me/widgets/profile_header.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_highlights.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_media_grid.dart';
 import 'package:bluenote/screens/profile_screen_me/widgets/profile_tabs.dart';
-import 'package:bluenote/screens/home_screen/home_screen.dart' show mockStories;
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     userId: '9482014',
     location: 'Tokyo',
     bio: 'Visual notes, quiet matcha mornings, and 35mm film walks around Shibuya.',
-    avatarImage: 'assets/images/profiles/profile_1.jpg',
+    avatarImage: CurrentUser.fallbackAvatar,
     followingCount: 14,
     followersCount: 5,
     likesCount: 0,
@@ -59,7 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     userId: '9482014',
     location: 'Tokyo',
     bio: 'Visual notes, quiet matcha mornings, and 35mm film walks around Shibuya.',
-    avatarImage: 'assets/images/profiles/profile_6.jpg',
+    avatarImage: CurrentUser.fallbackAvatar,
     coverImage: 'assets/images/posts/background_banner.png',
     followingCount: 142,
     followersCount: 1800,
@@ -163,14 +165,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ProfileData _established = _establishedProfile;
   ProfileData _newUser = _newUserProfile;
 
-  ProfileData get _profile => _isEstablished ? _established : _newUser;
+  // The shown profile always carries the current profile picture.
+  ProfileData get _profile {
+    final data = _isEstablished ? _established : _newUser;
+    return ProfileData(
+      name: data.name,
+      userId: data.userId,
+      location: data.location,
+      bio: data.bio,
+      avatarImage: CurrentUser.avatar.value,
+      coverImage: data.coverImage,
+      followingCount: data.followingCount,
+      followersCount: data.followersCount,
+      likesCount: data.likesCount,
+      postCount: data.postCount,
+    );
+  }
 
   Future<void> _editProfile() async {
     final result = await Get.toNamed(
       AppRoutes.editprofile,
       arguments: _profile,
     );
-    if (!mounted || result is! ProfileData) return;
+    if (result is! ProfileData) return;
+
+    // Saved first, so it is kept even if this screen has closed.
+    CurrentUser.setAvatar(result.avatarImage);
+    if (!mounted) return;
 
     setState(() {
       if (_isEstablished) {
@@ -181,8 +202,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  List<ProfileHighlight> get _highlights =>
-      _isEstablished ? _highlights : const [];
+  // Opens the tapped item of the given list (Posts or Collects). Swiping up or
+  // down shows the other items of that same list.
+  void _openPost(ProfileMedia item, List<ProfileMedia> items) {
+    final owner = _profile;
+
+    Get.toNamed(
+      AppRoutes.reelspost,
+      arguments: {
+        'posts': [for (final media in items) media.toPostItem(owner: owner)],
+        'index': items.indexOf(item),
+      },
+    );
+  }
+
   List<PinnedBoard> get _boards => _isEstablished ? _mockBoards : const [];
   List<ProfileMedia> get _posts => _isEstablished ? _mockPosts : const [];
   List<CollectionItem> get _collections =>
@@ -192,7 +225,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // As the "Me" tab, MainScreen's Scaffold already has the drawer. Opened as
+    // its own page (AppRoutes.mineprofile) there is none, so add it here.
+    final mainScaffold = Scaffold.maybeOf(context);
+    final hasMainDrawer = mainScaffold?.hasDrawer ?? false;
+
     return Scaffold(
+      drawer: hasMainDrawer ? null : const AppDrawer(),
       backgroundColor: AppColors.offWhite,
       floatingActionButton: _showDebugSwitch
           ? FloatingActionButton.small(
@@ -204,12 +243,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (_, constraints) => CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
-              child: ProfileHeader(
-                profile: _profile,
-                onMenuTap: () => Scaffold.of(context).openDrawer(),
-                onAvatarTap: () =>
-                    Get.toNamed(AppRoutes.story, arguments: mockStories[0]),
-                onEditProfileTap: _editProfile,
+              child: ValueListenableBuilder(
+                valueListenable: CurrentUser.avatar,
+                // Builder: gives a context that is below this Scaffold.
+                builder: (_, _, _) => Builder(
+                  builder: (headerContext) => ProfileHeader(
+                    profile: _profile,
+                    onMenuTap: () =>
+                        (hasMainDrawer
+                                ? mainScaffold!
+                                : Scaffold.of(headerContext))
+                            .openDrawer(),
+                    onAvatarTap: () =>
+                        Get.toNamed(AppRoutes.story, arguments: mockStories[0]),
+                    onEditProfileTap: _editProfile,
+                  ),
+                ),
               ),
             ),
             SliverPadding(
@@ -267,7 +316,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ];
         }
-        return [ProfileMediaGrid(items: _posts)];
+        return [
+          ProfileMediaGrid(
+            items: _posts,
+            onItemTap: (item) => _openPost(item, _posts),
+          ),
+        ];
       case ProfileTab.collects:
         if (_collections.isEmpty && _collected.isEmpty) {
           return const [
@@ -289,7 +343,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               actionLabel: 'Manage',
             ),
           ),
-          ProfileMediaGrid(items: _collected),
+          ProfileMediaGrid(
+            items: _collected,
+            onItemTap: (item) => _openPost(item, _collected),
+          ),
         ];
       case ProfileTab.draft:
         if (_drafts.isEmpty) {
