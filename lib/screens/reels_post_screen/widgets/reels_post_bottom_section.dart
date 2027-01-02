@@ -1,8 +1,9 @@
 import 'package:bluenote/theme/app_colors.dart';
+import 'package:bluenote/widgets/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Which bottom bar to show.
-enum ReelsPostBottomLayout { first, second, third }
+enum ReelsPostBottomLayout { first, second, third, shareToChat }
 
 class ReelsPostBottomSection extends StatelessWidget {
   const ReelsPostBottomSection({
@@ -10,11 +11,15 @@ class ReelsPostBottomSection extends StatelessWidget {
     this.layout = ReelsPostBottomLayout.first,
     this.onTap,
     this.onEmojiTap,
+    this.onShare,
+    this.avatar,
   });
 
   final ReelsPostBottomLayout layout;
   final VoidCallback? onTap; // tap on the comment bar
   final VoidCallback? onEmojiTap; // tap on the emoji icon
+  final VoidCallback? onShare; // shareToChat layout
+  final String? avatar; // shareToChat layout
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,32 @@ class ReelsPostBottomSection extends StatelessWidget {
             ),
             ReelsPostBottomLayout.second => _buildPlaceholder('Layout 2'),
             ReelsPostBottomLayout.third => _buildPlaceholder('Layout 3'),
+            ReelsPostBottomLayout.shareToChat => Center(
+              child: GestureDetector(
+                onTap: onShare,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 18, 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox.square(
+                        dimension: 30,
+                        child: ClipOval(child: AppImage(avatar!)),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Share to chat',
+                        style: TextStyle(color: AppColors.white, fontSize: 14),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           },
         ),
       ),

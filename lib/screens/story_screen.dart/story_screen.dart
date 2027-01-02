@@ -116,6 +116,7 @@ class _StoryScreenState extends State<StoryScreen>
   final _message = TextEditingController();
   final _liked = <int>{};
   bool _muted = false;
+  bool _inChat = false;
 
   // Big heart shown on Like / Unlike. 0 means no heart on screen. Every tap
   // gives a new number, which starts the animation again.
@@ -234,7 +235,7 @@ class _StoryScreenState extends State<StoryScreen>
 
   // Plays the story only when nothing is covering it.
   void _resume() {
-    if (_alert == null && !_insightsOpen) _progress.forward();
+    if (_alert == null && !_insightsOpen && !_inChat) _progress.forward();
   }
 
   // Pauses the story while the panel is up, and plays it again when closed.
@@ -541,11 +542,18 @@ class _StoryScreenState extends State<StoryScreen>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  void _sendMessage(String text) {
-    if (text.trim().isEmpty) return;
+  Future<void> _sendMessage(String text) async {
+    if (text.trim().isEmpty || _inChat) return;
+    _inChat = true;
+    _progress.stop();
     _message.clear();
     _messageFocus.unfocus();
-    _showMessage('Message sent'); // TODO: send with the API.
+    await Get.toNamed(
+      AppRoutes.chatscreen,
+      arguments: {'name': _item!.label, 'avatar': _item!.imagePath},
+    );
+    _inChat = false;
+    if (mounted) _resume();
   }
 
   Future<void> _showOtherStoryOptions() async {

@@ -33,5 +33,7 @@ abstract class AppRoutes {
   static const story = '/story';
   static const storysetting = '/storysetting';
   static const reelspost = '/reels-post';
+
+  static const chatscreen = "/chatScreen";
   // delete th sotryinsight line
 }

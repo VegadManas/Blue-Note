@@ -1,14 +1,19 @@
 /*
  Bottom sheet opened by the Send button of a story.
- Top: search and a list of people / groups (mock data).
+ Top: search and a list of people / groups (mock data). Tap one to select it,
+ then Send. The sheet returns that person to showShareSheet.
  Bottom: Copy link, WhatsApp, Snapchat, Share (phone's share sheet) and SMS.
 */
 import 'package:bluenote/theme/app_colors.dart';
 import 'package:bluenote/widgets/app_image.dart';
+import 'package:bluenote/widgets/gradient_pill_button.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+/// Who to open a chat with after Send.
+typedef ShareRecipient = ({String name, String avatar});
 
 const _background = Color(0xFF201B24);
 const _dir = 'assets/images/profiles';
@@ -44,6 +49,16 @@ class StoryShareSheet extends StatefulWidget {
 class _StoryShareSheetState extends State<StoryShareSheet> {
   String _query = '';
   bool _sharing = false;
+  ({String name, List<String> images})? _selected;
+
+  // Closes the sheet and hands the selected person back.
+  void _send() {
+    final person = _selected!;
+    Navigator.pop<ShareRecipient>(context, (
+      name: person.name,
+      avatar: person.images.first, // groups use their first picture
+    ));
+  }
 
   // Phone's own share sheet.
   Future<void> _share() async {
@@ -159,11 +174,20 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                     crossAxisCount: 3,
                     padding: const EdgeInsets.only(top: 16),
                     childAspectRatio: 1.05,
-                    children: [
-                      for (final p in people) _person(p.name, p.images),
-                    ],
+                    children: [for (final p in people) _person(p)],
                   ),
                 ),
+                if (_selected != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: GradientPillButton(
+                      label: 'Send',
+                      height: 44,
+                      width: double.infinity,
+                      fontSize: 14,
+                      onTap: _send,
+                    ),
+                  ),
                 Divider(
                   height: 1,
                   color: AppColors.white.withValues(alpha: 0.15),
@@ -214,32 +238,56 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
     );
   }
 
-  Widget _person(String name, List<String> images) {
-    return Column(
-      children: [
-        SizedBox.square(
-          dimension: 64,
-          child: images.length == 1
-              ? _picture(images.first, 64)
-              : Stack(
-                  children: [
-                    _picture(images[0], 44),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: _picture(images[1], 44),
+  // Tap to select, tap again to clear.
+  Widget _person(({String name, List<String> images}) person) {
+    final images = person.images;
+    final selected = _selected == person;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _selected = selected ? null : person),
+      child: Column(
+        children: [
+          SizedBox.square(
+            dimension: 64,
+            child: Stack(
+              children: [
+                if (images.length == 1)
+                  _picture(images.first, 64)
+                else ...[
+                  _picture(images[0], 44),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: _picture(images[1], 44),
+                  ),
+                ],
+                if (selected)
+                  const Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: CircleAvatar(
+                      radius: 11,
+                      backgroundColor: AppColors.button,
+                      child: Icon(
+                        Icons.check,
+                        size: 15,
+                        color: AppColors.white,
+                      ),
                     ),
-                  ],
-                ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.white, fontSize: 12),
-        ),
-      ],
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            person.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.white, fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 

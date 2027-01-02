@@ -4,8 +4,8 @@
   Change Background), ProfileHighlightsRow (showNewButton: false),
   PinnedBoardsSection, ProfileTabs and ProfileMediaGrid.
 
-  Opened from a story, it shows that person's name and picture. Tapping a
-  highlight opens their story.
+  Opened from a story or a post, it shows that person's name and picture.
+  Tapping a highlight opens their story. Message opens their chat.
 
   The menu button uses ProfileHeader's onMenuTap callback and opens
   the existing AppDrawer.
@@ -134,7 +134,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
   bool _isFollowing = false;
   ProfileTab _selectedTab = ProfileTab.posts;
 
-  // The person shown: same name and picture as their story.
+  // The person shown: same name and picture as their story or post.
   late final ProfileData _user = _readUser();
 
   ProfileData _readUser() {
@@ -152,10 +152,22 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
     );
   }
 
-  // The story you came from, otherwise Naruto from the home list.
-  late final StoryItem _story = Get.arguments is StoryItem
-      ? Get.arguments as StoryItem
-      : mockStories[1];
+  late final StoryItem _story = _storyFromArguments();
+
+  // A story sends a StoryItem, a post sends {'name', 'profileImage'}.
+  // Otherwise Naruto from the home list.
+  StoryItem _storyFromArguments() {
+    final args = Get.arguments;
+    if (args is StoryItem) return args;
+    if (args is Map) {
+      return StoryItem(
+        label: args['name'] as String,
+        imagePath: args['profileImage'] as String,
+        additionalImagePaths: const [],
+      );
+    }
+    return mockStories[1];
+  }
 
   // Remembered once, because Get.previousRoute can change after a post is
   // opened and closed.
@@ -165,6 +177,14 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
   void initState() {
     super.initState();
     _cameFromStory = Get.previousRoute == AppRoutes.story;
+  }
+
+  // The Message button.
+  void _openChat() {
+    Get.toNamed(
+      AppRoutes.chatscreen,
+      arguments: {'name': _user.name, 'avatar': _user.avatarImage},
+    );
   }
 
   // Tapping a post or video. Reposts are not opened.
@@ -245,6 +265,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                     isFollowing: _isFollowing,
                     onFollowTap: () =>
                         setState(() => _isFollowing = !_isFollowing),
+                    onMessageTap: _openChat,
                     onMenuTap: () => Scaffold.of(context).openDrawer(),
                   ),
                 ),

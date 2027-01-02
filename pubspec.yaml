@@ -81,6 +81,8 @@ flutter:
    - assets/icons/message_screen_icons/
    - assets/icons/edit_profile_screen_icons/
    - assets/icons/share_icons/
+   - assets/images/chat/
+   - assets/icons/chat/
 
 
   # An image asset can refer to one or more resolution-specific "variants", see

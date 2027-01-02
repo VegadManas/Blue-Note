@@ -34,7 +34,8 @@ class PostItem {
     this.isFollowing = false,
     this.isVideo = false,
     this.songTitle,
-    this.isReel = false, // new
+    this.isReel = false,
+    this.images = const [],
   });
 
   final String id;
@@ -57,4 +58,5 @@ class PostItem {
   final bool isVideo;
   final String? songTitle;
   final bool isReel; // new
+  final List<String> images; // several photos in one post
 }

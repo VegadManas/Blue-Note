@@ -13,6 +13,7 @@ import 'package:bluenote/screens/home_screen/widgets/post_option.dart';
 import 'package:bluenote/screens/home_screen/widgets/save_colletion_sheet.dart';
 import 'package:bluenote/models/post_view_state.dart';
 import 'package:bluenote/screens/reels_post_screen/widgets/comments_sheet.dart';
+import 'package:bluenote/screens/reels_post_screen/widgets/pulse_reels_header.dart';
 import 'package:bluenote/screens/reels_post_screen/widgets/reels_post_actions.dart';
 import 'package:bluenote/screens/reels_post_screen/widgets/reels_post_bottom_section.dart';
 import 'package:bluenote/screens/reels_post_screen/widgets/reels_post_caption.dart';
@@ -37,6 +38,10 @@ class _ReelsPostScreenState extends State<ReelsPostScreen> {
   late final PageController _pages;
   late int _index;
 
+  // Set only when opened as a Pulse feed.
+  String? _pulseNames;
+  List<String> _pulseAvatars = const [];
+
   // Mute state for the current post.
   bool _isMuted = true;
 
@@ -47,6 +52,8 @@ class _ReelsPostScreenState extends State<ReelsPostScreen> {
     final args = Get.arguments as Map;
     _posts = args['posts'] as List<PostItem>;
     _index = args['index'] as int;
+    _pulseNames = args['pulseNames'] as String?;
+    _pulseAvatars = args['pulseAvatars'] as List<String>? ?? const [];
 
     _pages = PageController(initialPage: _index);
 
@@ -97,6 +104,7 @@ class _ReelsPostScreenState extends State<ReelsPostScreen> {
                   itemBuilder: (_, index) => _PostPage(
                     key: ValueKey(_posts[index].id),
                     post: _posts[index],
+                    showTime: _pulseNames != null,
                   ),
                 ),
 
@@ -105,24 +113,35 @@ class _ReelsPostScreenState extends State<ReelsPostScreen> {
                   left: 0,
                   right: 0,
                   top: 0,
-                  child: ReelsPostHeader(
-                    color: _isReel(currentPost)
-                        ? AppColors.white
-                        : AppColors.black,
-                    onMoreTap: showPostOptionsSheet,
-                    isMuted: _isMuted,
-                    onMuteTap: _toggleMute,
-                    showMuteButton:
-                        currentPost.isReel ||
-                        currentPost.isVideo ||
-                        currentPost.songTitle != null,
-                  ),
+                  child: _pulseNames != null
+                      ? PulseReelsHeader(
+                          names: _pulseNames!,
+                          avatars: _pulseAvatars,
+                          onMoreTap: showPostOptionsSheet,
+                        )
+                      : ReelsPostHeader(
+                          color: _isReel(currentPost)
+                              ? AppColors.white
+                              : AppColors.black,
+                          onMoreTap: showPostOptionsSheet,
+                          isMuted: _isMuted,
+                          onMuteTap: _toggleMute,
+                          showMuteButton:
+                              currentPost.isReel ||
+                              currentPost.isVideo ||
+                              currentPost.songTitle != null,
+                        ),
                 ),
               ],
             ),
           ),
 
           ReelsPostBottomSection(
+            layout: _pulseNames == null
+                ? ReelsPostBottomLayout.first
+                : ReelsPostBottomLayout.shareToChat,
+            avatar: _pulseNames == null ? null : _pulseAvatars.first,
+            onShare: () => showShareSheet(context, currentPost.postImage),
             // Tap "Say something...": comments open with the keyboard.
             onTap: () =>
                 showCommentsSheet(context, currentPost.id, openKeyboard: true),
@@ -135,9 +154,10 @@ class _ReelsPostScreenState extends State<ReelsPostScreen> {
 
 // One post. It has its own animation counters.
 class _PostPage extends StatefulWidget {
-  const _PostPage({super.key, required this.post});
+  const _PostPage({super.key, required this.post, this.showTime = false});
 
   final PostItem post;
+  final bool showTime; // elapsed and total time by the progress bar
 
   @override
   State<_PostPage> createState() => _PostPageState();
@@ -239,6 +259,7 @@ class _PostPageState extends State<_PostPage> {
       children: [
         ReelsPostContent(
           image: _view.post.postImage,
+          images: _view.post.images,
           isReel: _isReel,
           isLiked: _view.isLiked,
           heartBurst: _heartBurst,
@@ -290,13 +311,30 @@ class _PostPageState extends State<_PostPage> {
                 if (_isReel)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: ReelProgressBar(
-                      value: _progress,
-                      onChanged: (value) {
-                        setState(() {
-                          _progress = value;
-                        });
-                      },
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ReelProgressBar(
+                            value: _progress,
+                            onChanged: (value) {
+                              setState(() {
+                                _progress = value;
+                              });
+                            },
+                          ),
+                        ),
+                        if (widget.showTime) ...[
+                          const SizedBox(width: 8),
+                          // Dummy 45 second length.
+                          Text(
+                            '00:${(_progress * 45).round().toString().padLeft(2, '0')} / 00:45',
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
               ],

@@ -208,7 +208,16 @@ class _MessageScreenState extends State<MessageScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                        child: MessageList(items: visible),
+                        child: MessageList(
+                          items: visible,
+                          onItemTap: (item) => Get.toNamed(
+                            AppRoutes.chatscreen,
+                            arguments: {
+                              'name': item.name,
+                              'avatar': item.avatarImage,
+                            },
+                          ),
+                        ),
                       ),
                     ),
                   ],

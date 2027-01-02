@@ -3,6 +3,7 @@ import 'package:bluenote/screens/auth/login_screen.dart';
 import 'package:bluenote/screens/auth/new_passward.dart';
 import 'package:bluenote/screens/auth/otp_screen.dart';
 import 'package:bluenote/screens/auth/register_screen.dart';
+import 'package:bluenote/screens/chat_screen/chat_screen.dart';
 import 'package:bluenote/screens/home_screen/home_screen.dart';
 import 'package:bluenote/screens/main_screen/main_screen.dart';
 import 'package:bluenote/screens/message_screen.dart/create_group_screen.dart';
@@ -76,5 +77,6 @@ class AppPages {
     ),
     GetPage(name: AppRoutes.reelspost, page: () => ReelsPostScreen()),
     GetPage(name: AppRoutes.mineprofile, page: () => ProfileScreen()),
+    GetPage(name: AppRoutes.chatscreen, page: () => ChatScreen()),
   ];
 }
